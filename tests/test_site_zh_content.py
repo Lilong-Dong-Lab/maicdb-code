@@ -179,9 +179,12 @@ def test_overlay_is_presentation_only_zh_gets_zh_en_keeps_payload(tmp_path):
         _SYNTH_DISCLOSURE,
         _strings,
         render_fixture,
+        SYNTH_PARAMETERS,
     )
 
     zh = load_zh_content()
+    for comparison in SYNTH_PARAMETERS.values():
+        comparison["data_layer"] = "computed"
     out = render_fixture(tmp_path)
     zh_html = (out / "zh" / "channels" / "frozen1" / "index.html").read_text(
         encoding="utf-8"
@@ -206,7 +209,7 @@ def test_overlay_is_presentation_only_zh_gets_zh_en_keeps_payload(tmp_path):
     # (identity not-recorded count identical in both locales)
     assert en_html.count("(not recorded)") == zh_html.count(
         _strings("zh")["card_not_recorded"]
-    ) == 4
+    ) == 7
 
     # §6.7: the zh wording replaces the payload disclosure in the ZH
     # tree; the EN tree keeps whatever the payload carried

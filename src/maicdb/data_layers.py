@@ -100,7 +100,7 @@ DATA_LAYER_INVENTORY: tuple[DataLayerEntry, ...] = (
         surface="bioactivity_card",
         field="activity_value_as_reported",
         layer=DataLayer.SOURCE_REPORTED,
-        rule="Serialized from the activity value reported by the frozen source, falling back to the curated activity value when no distinct source cell exists.",
+        rule="The serialized source-reported activity value; null when the frozen source does not preserve a distinct source cell, without substituting the curated value.",
     ),
     DataLayerEntry(
         key="channel_card.conversion_provenance",
@@ -122,6 +122,20 @@ DATA_LAYER_INVENTORY: tuple[DataLayerEntry, ...] = (
         field="value",
         layer=DataLayer.CURATED,
         rule="The measurement's formal-schema value returned by the provenance lookup.",
+    ),
+    DataLayerEntry(
+        key="unmapped_measurement.value",
+        surface="unmapped_measurement",
+        field="value",
+        layer=DataLayer.SOURCE_REPORTED,
+        rule="Serialized from the frozen gap-archive value; no typed normalization is applied.",
+    ),
+    DataLayerEntry(
+        key="unmapped_measurement.unit",
+        surface="unmapped_measurement",
+        field="unit",
+        layer=DataLayer.SOURCE_REPORTED,
+        rule="Serialized from the frozen gap-archive unit; no typed normalization is applied.",
     ),
     DataLayerEntry(
         key="analysis.audit.scores",

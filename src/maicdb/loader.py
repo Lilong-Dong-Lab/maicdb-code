@@ -739,7 +739,7 @@ def load_vault(vault: Path, out_sqlite: Path, require_tag: str | None = FREEZE_T
 
         s.commit()
         # ---- db_meta ------------------------------------------------------------
-        for k, v in (("schema_version", SCHEMA_VERSION), ("license", "CC-BY-4.0"),
+        for k, v in (("license", "CC-BY-4.0"),
                      ("release_date", FREEZE_DATE.isoformat()),
                      ("mimic_standard_version", "v0.1-draft (MAICDB_Schema_Design §4.3)"),
                      ("data_freeze_tag", f"{FREEZE_TAG}@{head[:12]}"),
@@ -757,6 +757,7 @@ def load_vault(vault: Path, out_sqlite: Path, require_tag: str | None = FREEZE_T
         compound_relationship_counts = migrate_compound_relationships(
             s.get_bind()
         )
+        s.merge(DbMeta(key="schema_version", value=SCHEMA_VERSION))
         manifest["counts"]["variant"] += structure_function_counts[
             "variants_created"
         ]
@@ -853,6 +854,9 @@ def _route_biophysics(r: dict, bx: BiophysicsExperiment) -> None:
     value, _error, converted = _convert(r)
     bx.value_as_reported = _s(r.get("value"))
     bx.unit_as_reported = _s(r.get("unit"))
+    reported_unit_match = _REPORTED_UNIT_RE.search(_s(r.get("extractor_note")) or "")
+    if reported_unit_match:
+        bx.unit_as_reported = reported_unit_match.group(1)
     if _s(r.get("error")):
         # the formal card carries no error column — preserve the as-printed
         # precision losslessly via experiment_label (established pattern for

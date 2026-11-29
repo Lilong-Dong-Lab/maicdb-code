@@ -12,7 +12,8 @@ published claim, source, publication, quote, location, controlled evidence
 type, confidence, curator note, lightweight review state, and review timestamp.
 `evidence_subject` provides a many-to-many subject link, so one item can
 support multiple subjects and one subject can cite multiple items. Existing
-evidence columns remain a compatibility bridge until parity is proven.
+evidence columns remain a compatibility bridge until issue #108 proves
+downstream compatibility and safely removes them.
 
 Constructs become the experimental object that connects variants, structures,
 and experimental-design metadata to measurement occasions. They are not

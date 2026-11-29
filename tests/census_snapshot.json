@@ -417,13 +417,13 @@
         "evidence_links": 12,
         "external_references": 12,
         "required_fields": 12,
-        "residue_maps": 0,
-        "review_state": 12
+        "residue_maps": 1,
+        "review_state": 0
       },
       "linkage": {
         "experiments_to_variants": 200,
         "records_to_publications": 1125,
-        "structures_to_functional_residues": 0,
+        "structures_to_functional_residues": 4,
         "subjects_to_external_references": 987,
         "variants_to_structures": 3
       },
@@ -433,8 +433,8 @@
         "last_review_date": null,
         "provisional": 0,
         "reviewed": 0,
-        "total": 1125,
-        "unreviewed": 1125
+        "total": 1129,
+        "unreviewed": 1129
       },
       "scope_key": "all",
       "scope_type": "all",
@@ -462,13 +462,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 39,
           "records_to_publications": 139,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 109,
           "variants_to_structures": 0
         },
         "review": {
@@ -488,7 +488,7 @@
           "compounds": 8,
           "evidence_items": 109,
           "experiments": 109,
-          "external_references": 987,
+          "external_references": 109,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -505,13 +505,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 0,
           "records_to_publications": 40,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 40,
           "variants_to_structures": 0
         },
         "review": {
@@ -531,7 +531,7 @@
           "compounds": 1,
           "evidence_items": 39,
           "experiments": 39,
-          "external_references": 987,
+          "external_references": 40,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -548,13 +548,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 8,
           "records_to_publications": 52,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 47,
           "variants_to_structures": 0
         },
         "review": {
@@ -574,7 +574,7 @@
           "compounds": 3,
           "evidence_items": 46,
           "experiments": 46,
-          "external_references": 987,
+          "external_references": 47,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -591,13 +591,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 0,
           "records_to_publications": 42,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 43,
           "variants_to_structures": 0
         },
         "review": {
@@ -617,7 +617,7 @@
           "compounds": 0,
           "evidence_items": 42,
           "experiments": 42,
-          "external_references": 987,
+          "external_references": 43,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -634,13 +634,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 4,
           "records_to_publications": 52,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 19,
           "variants_to_structures": 0
         },
         "review": {
@@ -660,7 +660,7 @@
           "compounds": 32,
           "evidence_items": 18,
           "experiments": 18,
-          "external_references": 987,
+          "external_references": 19,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -677,13 +677,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 31,
           "records_to_publications": 104,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 98,
           "variants_to_structures": 0
         },
         "review": {
@@ -703,7 +703,7 @@
           "compounds": 0,
           "evidence_items": 97,
           "experiments": 97,
-          "external_references": 987,
+          "external_references": 98,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -720,13 +720,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 16,
           "records_to_publications": 104,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 104,
           "variants_to_structures": 0
         },
         "review": {
@@ -746,7 +746,7 @@
           "compounds": 1,
           "evidence_items": 103,
           "experiments": 103,
-          "external_references": 987,
+          "external_references": 104,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -763,13 +763,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 15,
           "records_to_publications": 97,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 99,
           "variants_to_structures": 0
         },
         "review": {
@@ -789,7 +789,7 @@
           "compounds": 2,
           "evidence_items": 95,
           "experiments": 95,
-          "external_references": 987,
+          "external_references": 99,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -805,14 +805,14 @@
           "evidence_links": 1,
           "external_references": 1,
           "required_fields": 1,
-          "residue_maps": 0,
-          "review_state": 1
+          "residue_maps": 1,
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 27,
           "records_to_publications": 174,
-          "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "structures_to_functional_residues": 4,
+          "subjects_to_external_references": 175,
           "variants_to_structures": 3
         },
         "review": {
@@ -821,8 +821,8 @@
           "last_review_date": null,
           "provisional": 0,
           "reviewed": 0,
-          "total": 174,
-          "unreviewed": 174
+          "total": 178,
+          "unreviewed": 178
         },
         "scope_key": "PIEZO1",
         "scope_type": "channel",
@@ -832,7 +832,7 @@
           "compounds": 6,
           "evidence_items": 160,
           "experiments": 160,
-          "external_references": 987,
+          "external_references": 175,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -849,13 +849,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 6,
           "records_to_publications": 29,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 29,
           "variants_to_structures": 0
         },
         "review": {
@@ -875,7 +875,7 @@
           "compounds": 0,
           "evidence_items": 28,
           "experiments": 28,
-          "external_references": 987,
+          "external_references": 29,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -892,13 +892,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 48,
           "records_to_publications": 177,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 153,
           "variants_to_structures": 0
         },
         "review": {
@@ -918,7 +918,7 @@
           "compounds": 7,
           "evidence_items": 153,
           "experiments": 153,
-          "external_references": 987,
+          "external_references": 153,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -935,13 +935,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 6,
           "records_to_publications": 115,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 71,
           "variants_to_structures": 0
         },
         "review": {
@@ -961,7 +961,7 @@
           "compounds": 13,
           "evidence_items": 70,
           "experiments": 70,
-          "external_references": 987,
+          "external_references": 71,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -986,13 +986,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 39,
           "records_to_publications": 139,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 109,
           "variants_to_structures": 0
         },
         "review": {
@@ -1012,7 +1012,7 @@
           "compounds": 8,
           "evidence_items": 109,
           "experiments": 109,
-          "external_references": 987,
+          "external_references": 109,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -1035,13 +1035,13 @@
           "external_references": 4,
           "required_fields": 4,
           "residue_maps": 0,
-          "review_state": 4
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 12,
           "records_to_publications": 186,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 149,
           "variants_to_structures": 0
         },
         "review": {
@@ -1061,7 +1061,7 @@
           "compounds": 35,
           "evidence_items": 145,
           "experiments": 145,
-          "external_references": 987,
+          "external_references": 149,
           "families": 1,
           "ortholog_groups": 4,
           "publications": 210,
@@ -1082,13 +1082,13 @@
           "external_references": 2,
           "required_fields": 2,
           "residue_maps": 0,
-          "review_state": 2
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 47,
           "records_to_publications": 208,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 202,
           "variants_to_structures": 0
         },
         "review": {
@@ -1108,7 +1108,7 @@
           "compounds": 1,
           "evidence_items": 200,
           "experiments": 200,
-          "external_references": 987,
+          "external_references": 202,
           "families": 1,
           "ortholog_groups": 2,
           "publications": 210,
@@ -1128,13 +1128,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 15,
           "records_to_publications": 97,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 99,
           "variants_to_structures": 0
         },
         "review": {
@@ -1154,7 +1154,7 @@
           "compounds": 2,
           "evidence_items": 95,
           "experiments": 95,
-          "external_references": 987,
+          "external_references": 99,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -1174,14 +1174,14 @@
           "evidence_links": 2,
           "external_references": 2,
           "required_fields": 2,
-          "residue_maps": 0,
-          "review_state": 2
+          "residue_maps": 1,
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 33,
           "records_to_publications": 203,
-          "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "structures_to_functional_residues": 4,
+          "subjects_to_external_references": 204,
           "variants_to_structures": 3
         },
         "review": {
@@ -1190,8 +1190,8 @@
           "last_review_date": null,
           "provisional": 0,
           "reviewed": 0,
-          "total": 203,
-          "unreviewed": 203
+          "total": 207,
+          "unreviewed": 207
         },
         "scope_key": "PIEZO",
         "scope_type": "family",
@@ -1201,7 +1201,7 @@
           "compounds": 6,
           "evidence_items": 188,
           "experiments": 188,
-          "external_references": 987,
+          "external_references": 204,
           "families": 1,
           "ortholog_groups": 2,
           "publications": 210,
@@ -1221,13 +1221,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 48,
           "records_to_publications": 177,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 153,
           "variants_to_structures": 0
         },
         "review": {
@@ -1247,7 +1247,7 @@
           "compounds": 7,
           "evidence_items": 153,
           "experiments": 153,
-          "external_references": 987,
+          "external_references": 153,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,
@@ -1267,13 +1267,13 @@
           "external_references": 1,
           "required_fields": 1,
           "residue_maps": 0,
-          "review_state": 1
+          "review_state": 0
         },
         "linkage": {
           "experiments_to_variants": 6,
           "records_to_publications": 115,
           "structures_to_functional_residues": 0,
-          "subjects_to_external_references": 987,
+          "subjects_to_external_references": 71,
           "variants_to_structures": 0
         },
         "review": {
@@ -1293,7 +1293,7 @@
           "compounds": 13,
           "evidence_items": 70,
           "experiments": 70,
-          "external_references": 987,
+          "external_references": 71,
           "families": 1,
           "ortholog_groups": 1,
           "publications": 210,

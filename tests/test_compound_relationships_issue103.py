@@ -250,10 +250,10 @@ def test_artifact_bioactivity_query_exposes_relationships():
         assert row["relationship"]["direction"] in {
             member.name for member in CompoundChannelDirection
         }
-        assert row["parameter_provenance"]["activity_value_as_reported"] is not None
+        assert row["parameter_provenance"]["activity_value_as_reported"] is None
         assert (
             row["parameter_provenance"]["conversion"]
-            == "none; source units retained"
+            == "source-reported activity pair unavailable; curated value retained"
         )
         assert row["evidence"]
     finally:
@@ -325,7 +325,7 @@ def test_exports_and_pages_expose_issue_103_fields(tmp_path: Path):
     )
     bioactivity = card["bioactivity"]["rows"][0]
     assert bioactivity["relationship"]["role"]
-    assert bioactivity["parameter_provenance"]["activity_value_as_reported"]
+    assert bioactivity["parameter_provenance"]["activity_value_as_reported"] is None
     assert (tmp_path / "_site" / "channels" / "piezo1" / "index.html").is_file()
 
 

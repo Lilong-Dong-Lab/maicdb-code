@@ -363,6 +363,7 @@ def structure_function_page(engine: Engine, accession: str) -> dict | None:
             traversals.append(
                 {
                     "variant": {
+                        "page_key": variant.id,
                         "maicdb_id": variant.maicdb_id,
                         "mutation_short": variant.mutation_short,
                     },
@@ -372,10 +373,10 @@ def structure_function_page(engine: Engine, accession: str) -> dict | None:
                         "structural_region": location.structural_region,
                     },
                     "constructs": [
-                        {"maicdb_id": construct.maicdb_id} for construct in constructs
+                        {"key": construct.maicdb_id} for construct in constructs
                     ],
                     "experiments": [
-                        {"maicdb_id": experiment.maicdb_id} for experiment in experiments
+                        {"key": experiment.maicdb_id} for experiment in experiments
                     ],
                 }
             )

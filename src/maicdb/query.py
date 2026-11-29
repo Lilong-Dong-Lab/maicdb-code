@@ -62,7 +62,9 @@ from maicdb.models import (
     Variant,
 )
 from maicdb.enums import EvidenceSubjectType
-from maicdb.evidence import AUTHORITATIVE_EVIDENCE_DISCLOSURE
+from maicdb.evidence import (
+    UNRESOLVED_EVIDENCE_DISCLOSURE,
+)
 from maicdb.constructs import (
     construct_page,
     construct_payloads_for_experiments,
@@ -275,7 +277,7 @@ RATIO_MEDIAN_NOTE = (
     "direction-unstated groups report count/min/max only)"
 )
 
-UNMIGRATED_FACT_FAMILY_DISCLOSURE = AUTHORITATIVE_EVIDENCE_DISCLOSURE
+UNMIGRATED_FACT_FAMILY_DISCLOSURE = UNRESOLVED_EVIDENCE_DISCLOSURE
 
 
 class UnknownGeneError(ValueError):
@@ -678,7 +680,7 @@ def channel_card(
                 r["evidence"] = evidence[experiment_id]
                 r["constructs"] = constructs[experiment_id]
                 if not r["evidence"]:
-                    r["unresolved_evidence_disclosure"] = AUTHORITATIVE_EVIDENCE_DISCLOSURE
+                    r["unresolved_evidence_disclosure"] = UNRESOLVED_EVIDENCE_DISCLOSURE
                 r["external_references"] = external_references_for_subject(
                     conn, "experiment", experiment_id
                 )
@@ -755,16 +757,19 @@ def bioactivity_card(engine: Engine, gene: str) -> dict:
             row["evidence"] = evidence[row["id"]]
             row["data_layers"] = _data_layers("bioactivity_card.activity_value")
             row["parameter_provenance"] = {
-                "activity_value_as_reported": row["activity_value"],
-                "activity_units_as_reported": row["activity_units"],
-                "conversion": "none; source units retained",
+                "activity_value_as_reported": None,
+                "activity_units_as_reported": None,
+                "conversion": (
+                    "source-reported activity pair unavailable; curated value "
+                    "retained"
+                ),
                 "evidence_ids": [
                     item["maicdb_id"] for item in row["evidence"]
                 ],
             }
             row.pop("id")
             if not row["evidence"]:
-                row["unresolved_evidence_disclosure"] = AUTHORITATIVE_EVIDENCE_DISCLOSURE
+                row["unresolved_evidence_disclosure"] = UNRESOLVED_EVIDENCE_DISCLOSURE
         for r in rows:
             r["activity_type"] = _enum_name(r["activity_type"])
             r["source_db"] = _enum_name(r["source_db"])
@@ -1076,7 +1081,7 @@ def provenance(engine: Engine, measurement_id: str) -> dict | None:
                     engine, subject_type, [row["id"]]
                 )[row["id"]]
                 if not out["evidence"]:
-                    out["unresolved_evidence_disclosure"] = AUTHORITATIVE_EVIDENCE_DISCLOSURE
+                    out["unresolved_evidence_disclosure"] = UNRESOLVED_EVIDENCE_DISCLOSURE
                 gene = conn.execute(
                     select(Channel.gene_symbol).where(Channel.id == row["channel_id"])
                 ).scalar_one_or_none()
@@ -1191,6 +1196,9 @@ def export(
         doc: dict = {
             "parameter": parameter,
             "external_references": parameter_references,
+            "data_layer": in_scope_entry(
+                "parameter_comparison.value_statistics"
+            ).layer.value,
             "rows": rows,
         }
         if parameter in THRESHOLD_PARAMETERS:

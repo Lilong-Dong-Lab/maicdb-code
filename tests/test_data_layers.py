@@ -201,7 +201,19 @@ def test_site_payloads_and_pages_carry_data_layer(tmp_path):
     )
     assert all(row["data_layer"] == "computed" for row in comparison["rows"])
     assert audit["data_layer"] == "computed"
-    assert (tmp_path / "_site" / "parameters" / "p50" / "index.html").is_file()
+    parameter_page = (
+        tmp_path / "_site" / "parameters" / "p50" / "index.html"
+    ).read_text(encoding="utf-8")
+    channel_page = (
+        tmp_path / "_site" / "channels" / "piezo1" / "index.html"
+    ).read_text(encoding="utf-8")
+    coverage_page = (
+        tmp_path / "_site" / "analysis" / "coverage" / "index.html"
+    ).read_text(encoding="utf-8")
+    assert "data-layer" in channel_page
+    assert "source_reported" in channel_page
+    assert "computed" in parameter_page
+    assert "computed" in coverage_page
 
 
 def test_migration_transition_preserves_identifiers_and_foreign_keys(engine):

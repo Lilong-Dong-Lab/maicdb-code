@@ -58,7 +58,8 @@ SELECT
       JOIN biophysics_experiment e
         ON es.subject_type = 'BIOPHYSICS_EXPERIMENT' AND es.subject_id = e.id
       JOIN scope ON e.channel_id = scope.channel_id) AS evidence_items,
-    (SELECT COUNT(*) FROM subject_xrefs) AS external_references
+    (SELECT COUNT(*) FROM subject_xrefs x JOIN scope
+       ON x.channel_id = scope.channel_id) AS external_references
 """
 
 _COVERAGE_SQL = """
@@ -79,6 +80,17 @@ evidence AS (
       FROM evidence_subject es
       JOIN biophysics_experiment e
         ON es.subject_type = 'BIOPHYSICS_EXPERIMENT' AND es.subject_id = e.id
+    UNION
+    SELECT DISTINCT s.channel_id AS channel_id
+      FROM evidence_subject es
+      JOIN structure s
+        ON es.subject_type = 'STRUCTURE' AND es.subject_id = s.id
+),
+reviewed_evidence AS (
+    SELECT DISTINCT es.evidence_item_id
+      FROM evidence_subject es
+      JOIN evidence_item ei ON ei.id = es.evidence_item_id
+     WHERE ei.review_state != 'UNREVIEWED'
 ),
 constructs AS (
     SELECT DISTINCT c.channel_id AS channel_id
@@ -88,7 +100,7 @@ constructs AS (
 residues AS (
     SELECT DISTINCT r.channel_id AS channel_id
       FROM structure_residue r
-     WHERE r.residue_role = 'FUNCTIONAL_SITE'
+     WHERE r.residue_role IS NOT NULL
 ),
 xrefs AS (
     SELECT DISTINCT channel_id FROM ({xref_union}) AS xrefs
@@ -102,9 +114,39 @@ SELECT
     (SELECT COUNT(*) FROM channels WHERE id IN (SELECT channel_id FROM constructs)) AS construct_links,
     (SELECT COUNT(*) FROM channels WHERE id IN (SELECT channel_id FROM residues)) AS residue_maps,
     (SELECT COUNT(*) FROM channels WHERE id IN (SELECT channel_id FROM xrefs)) AS external_references,
-    (SELECT COUNT(*) FROM channels WHERE id IN (
-        SELECT id FROM channels INTERSECT
-        SELECT channel_id FROM evidence)) AS review_state
+    (SELECT COUNT(*) FROM channels c
+      WHERE c.id IN (SELECT channel_id FROM evidence)
+        AND EXISTS (
+            SELECT 1
+              FROM evidence_subject es
+             JOIN biophysics_experiment e
+               ON es.subject_type = 'BIOPHYSICS_EXPERIMENT'
+              AND es.subject_id = e.id
+             WHERE e.channel_id = c.id
+               AND es.evidence_item_id IN reviewed_evidence
+            UNION
+            SELECT 1
+              FROM evidence_subject es
+              JOIN bioactivity b
+                ON es.subject_type = 'BIOACTIVITY' AND es.subject_id = b.id
+             WHERE b.channel_id = c.id
+               AND es.evidence_item_id IN reviewed_evidence
+            UNION
+            SELECT 1
+              FROM evidence_subject es
+              JOIN unmapped_measurement u
+                ON es.subject_type = 'UNMAPPED_MEASUREMENT'
+               AND es.subject_id = u.id
+             WHERE u.channel_id = c.id
+               AND es.evidence_item_id IN reviewed_evidence
+            UNION
+            SELECT 1
+              FROM evidence_subject es
+              JOIN structure s
+                ON es.subject_type = 'STRUCTURE' AND es.subject_id = s.id
+             WHERE s.channel_id = c.id
+               AND es.evidence_item_id IN reviewed_evidence
+        )) AS review_state
 """
 
 _LINKAGE_SQL = """
@@ -132,10 +174,11 @@ SELECT
        FROM structure_residue r
        JOIN structure s ON s.id = r.structure_id
        JOIN scope ON s.channel_id = scope.channel_id
-      WHERE r.residue_role = 'FUNCTIONAL_SITE') AS structures_to_functional_residues,
+      WHERE r.residue_role IS NOT NULL) AS structures_to_functional_residues,
     (SELECT COUNT(*) FROM records WHERE publication_id IS NOT NULL
        AND channel_id IN (SELECT channel_id FROM scope)) AS records_to_publications,
-    (SELECT COUNT(*) FROM subject_xrefs) AS subjects_to_external_references
+    (SELECT COUNT(*) FROM subject_xrefs x JOIN scope
+       ON x.channel_id = scope.channel_id) AS subjects_to_external_references
 """
 
 _REVIEW_SQL = """
@@ -159,6 +202,10 @@ items AS (
           FROM evidence_subject es2 JOIN biophysics_experiment e
             ON es2.subject_type = 'BIOPHYSICS_EXPERIMENT'
            AND es2.subject_id = e.id
+        UNION ALL
+        SELECT s.channel_id, es2.id
+          FROM evidence_subject es2 JOIN structure s
+            ON es2.subject_type = 'STRUCTURE' AND es2.subject_id = s.id
       ) channel_subjects
         ON channel_subjects.evidence_subject_id = es.id
       JOIN scope ON channel_subjects.channel_id = scope.channel_id

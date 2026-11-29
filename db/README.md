@@ -44,9 +44,10 @@ as-reported originals preserved) + **137 bioactivity** + **28 unmapped**
 `external_reference`), **12 structures** (piezo1; 10/12 linked to their
 external references), **12 structures** (piezo1; 10/12 linked to their
 primary citations; each PDB ID also carries a semantic structure reference),
-**86 compounds** (85 role-resolved + the unroled
-silica-nanoparticle family), **135 variants** (133 extraction-derived plus
-2 title-derived), **27 semantic external references**.
+**86 compounds** (85 role-resolved + the unroled silica-nanoparticle family),
+**135 variants** (133 extraction-derived plus 2 title-derived), and **987
+semantic external-reference links** (the typed subject-link matrix; distinct
+resource/identifier pairs are counted separately).
 
 Every fact row carries the full evidence chain (`measurement_id`,
 `evidence_quote`, `evidence_location`, `confidence`, `extractor_note` — the

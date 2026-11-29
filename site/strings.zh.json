@@ -299,5 +299,6 @@
   "coverage_subjects_to_external_references": "对象→外部引用",
   "coverage_last_review": "最近评审",
   "coverage_none": "未记录评审日期",
-  "coverage_card_title": "覆盖统计"
+  "coverage_card_title": "覆盖统计",
+  "data_layer_label": "数据层级"
 }

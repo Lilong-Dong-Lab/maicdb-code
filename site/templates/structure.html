@@ -33,9 +33,23 @@
     <ul class="measure-rows">
       {% for traversal in structure.traversals %}
       <li>
-        <a href="{{ root }}/variants/{{ traversal.variant.maicdb_id | lower }}/">{{ traversal.variant.maicdb_id }}</a>
+        {% if traversal.variant.page_key in variant_pages %}
+          {{ traversal.variant.maicdb_id }}
+        {% else %}
+          <a href="{{ root }}/variants/{{ traversal.variant.maicdb_id | lower }}/">{{ traversal.variant.maicdb_id }}</a>
+        {% endif %}
         <span>{{ traversal.variant.mutation_short or strings.card_not_recorded }}</span>
         <span>{{ traversal.location.support }}</span>
+        {% if traversal.constructs %}
+        <span>{{ strings.construct_heading }}:
+          {%- for construct in traversal.constructs %} {{ construct.key }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </span>
+        {% endif %}
+        {% if traversal.experiments %}
+        <span>{{ strings.construct_experiments_heading }}:
+          {%- for experiment in traversal.experiments %} {{ experiment.key }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </span>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>

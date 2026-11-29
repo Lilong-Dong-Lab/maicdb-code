@@ -30,11 +30,13 @@ from maicdb.loader import (
     SCHEMA_VERSION,
     UNIT_ENUMS,
     _convert,
+    _route_biophysics,
     _experiment_label,
     _f,
     _parse_short_mutation,
     load_vault,
 )
+from maicdb.models import BiophysicsExperiment
 from maicdb.vault import CHANNEL_DIRS, FrozenVault, resolve_vault
 
 # env var wins (explicit override), else the sibling checkout — resolved by
@@ -98,6 +100,25 @@ def test_convert_hook_anywhere_in_note():
          "extractor_note": "as-printed per source. REPORTED UNIT IS NANOSIEMENS kept"}
     v, _e, converted = _convert(r)
     assert converted and v == pytest.approx(2000.0)
+
+
+def test_route_biophysics_preserves_reported_unit_from_conversion_hook():
+    experiment = BiophysicsExperiment(
+        maicdb_id="MAIC:BX:TEST",
+        measurement_id="TEST-00001",
+        experiment_label="Test experiment",
+    )
+    row = {
+        "parameter_kind": "tau_inact",
+        "value": "6.2",
+        "error": "",
+        "unit": None,
+        "extractor_note": "REPORTED UNIT IS MINUTES (6.2 min = 372000 ms)",
+    }
+    _route_biophysics(row, experiment)
+    assert experiment.value_as_reported == "6.2"
+    assert experiment.unit_as_reported == "MINUTES"
+    assert experiment.tau_inact_ms == pytest.approx(372000.0)
 
 
 def test_convert_no_hook_is_passthrough():
@@ -217,6 +238,13 @@ def test_full_load_conservation(tmp_path):
     assert c["channel"] == 12 and c["structure"] == 12 and c["variant"] == 135
     assert c["unit_conversions"] == 105
     assert c["compound"] == 86 and c["publication"] == 216
+    assert all(
+        stage["schema_version_after"] >= stage["schema_version_before"]
+        for stage in c.values()
+        if isinstance(stage, dict)
+        and "schema_version_before" in stage
+        and "schema_version_after" in stage
+    )
     assert any("silica" in d.lower() or "unroled" in d.lower()
                for d in manifest["disclosures"])
 
@@ -339,6 +367,6 @@ def test_repository_artifact_reflects_final_schema():
     assert artifact_schema == manifest["schema_version"] == SCHEMA_VERSION
     assert manifest["dump"] == "db/maicdb.sql"
     assert counts == {
-        "data_layer_inventory": 15,
+        "data_layer_inventory": 17,
         "compound_channel_relationship": 73,
     }

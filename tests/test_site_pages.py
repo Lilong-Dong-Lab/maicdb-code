@@ -76,6 +76,17 @@ FROZEN1_CARD = {
                     "unit": "mmHg",
                     "value_as_reported": "-30",
                     "unit_as_reported": "mm Hg",
+                    "data_layers": {
+                        "value_as_reported": "source_reported",
+                        "unit_as_reported": "source_reported",
+                        "value": "curated",
+                    },
+                    "parameter_provenance": {
+                        "value_as_reported": "-30",
+                        "unit_as_reported": "mm Hg",
+                        "conversion": "none; source value and unit retained",
+                        "evidence_ids": [],
+                    },
                     "evidence_quote": "synthetic quote with verified prose",
                     "evidence_location": "Results (Fig. 1A)",
                     "confidence": "high",
@@ -130,6 +141,13 @@ FROZEN1_CARD = {
                 "activity_type": "IC50",
                 "activity_value": 0.4,
                 "activity_units": "nM",
+                "data_layers": {"activity_value": "curated"},
+                "parameter_provenance": {
+                    "activity_value_as_reported": None,
+                    "activity_units_as_reported": None,
+                    "conversion": "source-reported activity pair unavailable; curated value retained",
+                    "evidence_ids": [],
+                },
                 "relation": "=",
                 "source_db": "LITERATURE",
                 "assay_description": "synthetic assay description",
@@ -488,6 +506,7 @@ SYNTH_ANALYSIS = {
 #: All values synthetic; real-data pins live in test_site_parameters.py.
 SYNTH_P50_COMPARISON = {
     "parameter": "p50",
+    "data_layer": "computed",
     "rows": [
         {
             "gene": "FROZEN1",
@@ -500,6 +519,7 @@ SYNTH_P50_COMPARISON = {
             "max": -20.0,
             "measurement_ids": ["FROZEN1-EX-00001", "FROZEN1-EX-00004"],
             "frozen_layer_disclosure": _SYNTH_DISCLOSURE,
+            "data_layer": "computed",
         },
         {
             "gene": "FROZEN1",
@@ -512,6 +532,7 @@ SYNTH_P50_COMPARISON = {
             "max": -1.5,
             "measurement_ids": ["FROZEN1-EX-00005"],
             "frozen_layer_disclosure": _SYNTH_DISCLOSURE,
+            "data_layer": "computed",
         },
         {
             "gene": "PLAIN2",
@@ -523,6 +544,7 @@ SYNTH_P50_COMPARISON = {
             "median": None,
             "max": None,
             "measurement_ids": [],
+            "data_layer": "computed",
         },
     ],
     "sign_convention": "synthetic sign-convention wording",
@@ -540,6 +562,7 @@ SYNTH_P50_COMPARISON = {
 
 SYNTH_RATIO_COMPARISON = {
     "parameter": "ion_selectivity_ratio",
+    "data_layer": "computed",
     "rows": [
         {
             "gene": "PLAIN2",
@@ -555,6 +578,7 @@ SYNTH_RATIO_COMPARISON = {
                 "PLAIN2-EX-00002",
                 "PLAIN2-EX-00003",
             ],
+            "data_layer": "computed",
             "note": "synthetic ratio-median note",
         },
         {
@@ -568,6 +592,7 @@ SYNTH_RATIO_COMPARISON = {
             "max": None,
             "measurement_ids": [],
             "frozen_layer_disclosure": _SYNTH_DISCLOSURE,
+            "data_layer": "computed",
         },
     ],
     "frozen_layer_disclosure": _SYNTH_DISCLOSURE,
@@ -765,6 +790,8 @@ def test_coverage_pages_render_all_family_and_channel_filters(tmp_path):
         assert _strings(locale)["coverage_scope_all"] in coverage
         assert "3" in coverage and "2026-11-23" in coverage
         assert _strings(locale)["coverage_card_title"] in card
+        assert _strings(locale)["data_layer_label"] in analysis
+        assert _strings(locale)["data_layer_label"] in coverage
 
 
 # --------------------------------------------------------------------------- #
@@ -783,14 +810,14 @@ def test_card_identity_header_renders_all_eleven_fields(tmp_path):
     assert "Test mechanism" in html
     # NULL fields: identity protein_name + summary, the osmotic row's
     # extractor_note and n → four not-recorded markers (localized)
-    assert html.count("(not recorded)") == 4
+    assert html.count("(not recorded)") == 7
     assert "None" not in html  # no Python None leaks into the page
 
     zh = (out / "zh" / "channels" / "frozen1" / "index.html").read_text(
         encoding="utf-8"
     )
     marker_zh = _strings("zh")["card_not_recorded"]
-    assert zh.count(marker_zh) == 4
+    assert zh.count(marker_zh) == 7
     assert "<title>FROZEN1 · MAIC-DB</title>" in html
     assert '<html lang="zh">' in zh
 

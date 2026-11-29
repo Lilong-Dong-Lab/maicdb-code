@@ -118,8 +118,10 @@ def test_coverage_payload_contains_four_metric_families(session):
     }
     alpha_slice = next(c for c in payload["channels"] if c["scope_key"] == "ALPHA")
     assert alpha_slice["totals"]["bioactivities"] == 1
+    assert alpha_slice["coverage"]["review_state"] == 1
     beta_slice = next(c for c in payload["channels"] if c["scope_key"] == "BETA")
     assert beta_slice["totals"]["unmapped_measurements"] == 1
+    assert beta_slice["coverage"]["review_state"] == 1
 
 
 def test_cross_foot_totals_review_and_linkage(session):
@@ -186,5 +188,5 @@ def test_artifact_census_covers_migrated_dependent_tables():
         "evidence_items": 1129,
         "external_references": 987,
     }
-    assert payload["all"]["review"]["total"] == 1125
+    assert payload["all"]["review"]["total"] == 1129
     assert payload["all"]["linkage"]["experiments_to_variants"] == 200

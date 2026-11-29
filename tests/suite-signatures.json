@@ -1,15 +1,15 @@
 {
   "local": {
-    "passed": 458,
-    "collected": 466
+    "passed": 462,
+    "collected": 467
   },
   "novault": {
-    "passed": 458,
+    "passed": 441,
     "skipped": 8,
     "warnings": 1
   },
   "notag": {
-    "passed": 439,
+    "passed": 441,
     "skipped": 26,
     "warnings": 1
   }

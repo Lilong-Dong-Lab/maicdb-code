@@ -29,6 +29,7 @@ __all__ = [
     "EVIDENCE_SCHEMA_VERSION",
     "BIOPHYSICS_EVIDENCE_STATE",
     "AUTHORITATIVE_EVIDENCE_DISCLOSURE",
+    "UNRESOLVED_EVIDENCE_DISCLOSURE",
     "evidence_authority_disclosure",
     "public_evidence_item",
     "confidence_from_legacy",
@@ -46,6 +47,10 @@ BIOPHYSICS_EVIDENCE_STATE = EvidenceMigrationState.MIGRATED
 AUTHORITATIVE_EVIDENCE_DISCLOSURE = (
     "All fact families resolve normalized Evidence items as the authoritative "
     "provenance source; legacy evidence columns remain as a compatibility bridge."
+)
+UNRESOLVED_EVIDENCE_DISCLOSURE = (
+    "This record has no normalized Evidence link; it is explicitly counted "
+    "as unresolved, and legacy evidence columns are not authoritative."
 )
 
 

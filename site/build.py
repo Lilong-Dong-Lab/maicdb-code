@@ -376,7 +376,7 @@ def _site_pages(
                 )
             )
     pages.extend(_construct_pages(data_dir, gene_slugs))
-    pages.extend(_structure_pages(data_dir))
+    pages.extend(_structure_pages(data_dir, gene_slugs))
     for param in index["parameters"]:
         name = param["name"]
         comparison = json.loads(
@@ -424,17 +424,25 @@ def _construct_pages(data_dir: Path, gene_slugs: dict[str, str]) -> list:
     return pages
 
 
-def _structure_pages(data_dir: Path) -> list:
+def _structure_pages(data_dir: Path, gene_slugs: dict[str, str]) -> list:
     """Add one page per persisted structure-function payload."""
     pages: list[tuple[str, str, dict]] = []
     structures_dir = data_dir / "structures"
+    variants_dir = data_dir / "variants"
+    variant_pages = {
+        path.stem.upper() for path in variants_dir.glob("*.json")
+    } if variants_dir.exists() else set()
     if structures_dir.exists():
         for path in sorted(structures_dir.glob("*.json")):
             pages.append(
                 (
                     "structure.html",
                     f"structures/{path.stem}",
-                    {"structure": json.loads(path.read_text(encoding="utf-8"))},
+                    {
+                        "structure": json.loads(path.read_text(encoding="utf-8")),
+                        "gene_slugs": gene_slugs,
+                        "variant_pages": variant_pages,
+                    },
                 )
             )
     return pages

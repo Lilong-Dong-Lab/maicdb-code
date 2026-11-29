@@ -18,6 +18,7 @@
     <strong>{{ strings.card_frozen_label }}</strong> — {{ comparison.frozen_layer_disclosure }}
   </aside>
   {% endif %}
+  <p class="data-tag">{{ strings.data_layer_label }}: <code>{{ comparison.data_layer }}</code></p>
   {% if comparison.external_references is defined and comparison.external_references %}
   <section class="external-references">
     <h2>{{ strings.card_xref_heading }}</h2>
@@ -71,6 +72,7 @@
         <th scope="col"><button type="button" class="sort-btn">{{ strings.param_col_min }}</button></th>
         <th scope="col"><button type="button" class="sort-btn">{{ strings.param_col_median }}</button></th>
         <th scope="col"><button type="button" class="sort-btn">{{ strings.param_col_max }}</button></th>
+        <th scope="col">{{ strings.data_layer_label }}</th>
       </tr>
     </thead>
     <tbody>
@@ -94,6 +96,7 @@
         <td>{{ r.min if r.min is not none else "—" }}</td>
         <td>{{ r.median if r.median is not none else "—" }}</td>
         <td>{{ r.max if r.max is not none else "—" }}</td>
+        <td>{{ r.data_layer }}</td>
       </tr>
       {% endfor %}
     </tbody>

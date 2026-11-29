@@ -299,5 +299,6 @@
   "coverage_subjects_to_external_references": "subjects→external references",
   "coverage_last_review": "Last review",
   "coverage_none": "No review dates recorded",
-  "coverage_card_title": "Coverage statistics"
+  "coverage_card_title": "Coverage statistics",
+  "data_layer_label": "Data layer"
 }
