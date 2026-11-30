@@ -31,9 +31,9 @@
             <small>{{ subject.detail }}</small>
             {% endif %}
           </th>
-          <td>{{ reference.resource }}</td>
-          <td><a href="{{ reference.url }}">{{ reference.external_id }}</a></td>
-          <td>{{ reference.relationship }}</td>
+          <td>{{ reference.resource_label | default(reference.resource) }}</td>
+          <td><a href="{{ reference.url }}" target="_blank" rel="noopener noreferrer">{{ reference.display_label | default(reference.external_id) }}</a></td>
+          <td>{{ reference.relationship_label | default(reference.relationship) }}</td>
           <td>{{ reference.external_version if reference.external_version is not none else strings.card_xref_not_versioned }}</td>
         </tr>
         {% endfor %}

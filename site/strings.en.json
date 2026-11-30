@@ -300,5 +300,9 @@
   "coverage_last_review": "Last review",
   "coverage_none": "No review dates recorded",
   "coverage_card_title": "Coverage statistics",
-  "data_layer_label": "Data layer"
+  "data_layer_label": "Data layer",
+  "xref_same_as": "Same entity",
+  "xref_derived_from": "Derived from",
+  "xref_related_to": "Related",
+  "xref_published_in": "Publication"
 }

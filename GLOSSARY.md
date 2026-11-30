@@ -90,3 +90,9 @@ value at a freeze. Generated pins cite the snapshot and the generator
 (`maicdb-census`); transcribed pins (scalar floats, accession ids) carry a
 docstring derivation trail per `CODING_STANDARDS.md` §6.
 _Avoid_: fixture number, snapshot (that is the file, not the value)
+
+**Canonical external link**:
+The authoritative external entry URL deterministically generated from a
+resource, identifier, and the project's resource URL registry; persisted as
+the artifact `url`. It is not a real-time availability guarantee.
+_Avoid_: external link (ambiguous with the rendered HTML anchor), live link

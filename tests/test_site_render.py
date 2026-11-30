@@ -46,7 +46,7 @@ _ATTR_ENUMS = {
     # the search box's type + the comparison table's sort buttons
     "type": frozenset({"search", "button"}),
     # <link rel>: the stylesheet + the site icon (machine vocabulary)
-    "rel": frozenset({"stylesheet", "icon"}),
+    "rel": frozenset({"stylesheet", "icon", "noopener noreferrer"}),
     # the search box's autocomplete-off (M3-T6) and its ARIA landmark role
     "autocomplete": frozenset({"off"}),
     "role": frozenset({"search"}),
@@ -54,6 +54,7 @@ _ATTR_ENUMS = {
     "value": frozenset({"all"}),
     # table-heading scope (M3-T5's comparison table)
     "scope": frozenset({"row", "col"}),
+    "target": frozenset({"_blank"}),
     # the current-page marker + live-region politeness
     "aria-current": frozenset({"page"}),
     "aria-live": frozenset({"polite", "assertive"}),

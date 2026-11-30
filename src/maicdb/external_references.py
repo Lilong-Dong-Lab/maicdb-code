@@ -87,6 +87,21 @@ _RESOURCE_URLS = {
     SourceDb.CLINVAR: "https://www.ncbi.nlm.nih.gov/clinvar/{external_id}",
     SourceDb.DOI: "https://doi.org/{external_id}",
 }
+_RESOURCE_LABELS = {
+    SourceDb.UNIPROT: "UniProt",
+    SourceDb.PDB: "Protein Data Bank",
+    SourceDb.CHEMBL_TARGET: "ChEMBL target",
+    SourceDb.CHEMBL_MOLECULE: "ChEMBL compound",
+    SourceDb.PUBCHEM: "PubChem",
+    SourceDb.CLINVAR: "ClinVar",
+    SourceDb.DOI: "DOI",
+}
+_RELATIONSHIP_LABELS = {
+    ExternalReferenceRelationship.SAME_AS: "Same entity",
+    ExternalReferenceRelationship.DERIVED_FROM: "Derived from",
+    ExternalReferenceRelationship.RELATED_TO: "Related",
+    ExternalReferenceRelationship.PUBLISHED_IN: "Publication",
+}
 
 
 def _dedupe_references(rows: list[dict]) -> list[dict]:
@@ -104,6 +119,35 @@ def _dedupe_references(rows: list[dict]) -> list[dict]:
             out.append(row)
             seen.add(key)
     return out
+
+
+def decorate_external_references(references: list[dict]) -> list[dict]:
+    """Add presentation labels without replacing machine vocabulary."""
+    decorated = []
+    for reference in references:
+        resource_value = reference["resource"]
+        relationship_value = reference["relationship"]
+        resource = (
+            resource_value
+            if isinstance(resource_value, SourceDb)
+            else SourceDb[resource_value]
+        )
+        relationship = (
+            relationship_value
+            if isinstance(relationship_value, ExternalReferenceRelationship)
+            else ExternalReferenceRelationship[relationship_value]
+        )
+        decorated.append(
+            {
+                **reference,
+                "resource_label": _RESOURCE_LABELS[resource],
+                "display_label": (
+                    f"{_RESOURCE_LABELS[resource]} {reference['external_id']}"
+                ),
+                "relationship_label": _RELATIONSHIP_LABELS[relationship],
+            }
+        )
+    return decorated
 
 
 def external_references_for_experiments(
@@ -139,7 +183,9 @@ def external_references_for_experiments(
             }
             for row in rows
         ]
-        return _dedupe_references(serialized)
+        return decorate_external_references(_dedupe_references(serialized))
+
+
 COMPATIBILITY_VIEW_DDL = """
 CREATE VIEW external_reference AS
 SELECT r.id, c.channel_id, cp.compound_id, v.variant_id,
@@ -253,7 +299,7 @@ def external_references_for_subject(
             ),
             {"subject_id": subject_id},
         ).mappings()
-        return [
+        return decorate_external_references([
             {
                 "resource": row["resource"],
                 "external_id": row["external_id"],
@@ -262,7 +308,7 @@ def external_references_for_subject(
                 "external_version": row["external_version"],
             }
             for row in rows
-        ]
+        ])
     finally:
         if own_connection:
             connection.close()
@@ -290,7 +336,7 @@ def all_external_references(engine: Engine) -> list[dict]:
         rows = connection.execute(
             text(query)
         ).mappings()
-        return [
+        return decorate_external_references([
             {
                 "subject_type": row["subject_type"],
                 "subject_id": row["subject_id"],
@@ -301,7 +347,7 @@ def all_external_references(engine: Engine) -> list[dict]:
                 "external_version": row["external_version"],
             }
             for row in rows
-        ]
+        ])
 
 
 def _semantic_tables_present(source: Engine | Connection) -> bool:
@@ -404,9 +450,7 @@ def _migrate_row(connection, values: tuple) -> None:
             {
                 "resource": resource.name,
                 "external_id": external_id,
-                "url": url or _RESOURCE_URLS.get(resource, "").format(
-                    external_id=external_id
-                ),
+                "url": _RESOURCE_URLS[resource].format(external_id=external_id),
                 "external_version": _migrated_version(resource),
             },
         )

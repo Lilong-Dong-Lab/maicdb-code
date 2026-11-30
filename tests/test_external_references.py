@@ -17,6 +17,7 @@ from maicdb.enums import (
 )
 from maicdb.external_references import (
     EXTERNAL_REFERENCE_SCHEMA_VERSION,
+    decorate_external_references,
     LEGACY_RELATIONSHIP_DISCLOSURE,
     LEGACY_VERSION_DISCLOSURE,
     add_external_reference,
@@ -64,6 +65,18 @@ def _record(**overrides) -> ExternalReferenceRecord:
     values = _reference_values()
     values.update(overrides)
     return ExternalReferenceRecord(**values)
+
+
+def test_decorated_references_add_one_display_vocabulary():
+    decorated = decorate_external_references([_reference_values()])
+    assert decorated == [
+        {
+            **_reference_values(),
+            "resource_label": "UniProt",
+            "display_label": "UniProt Q92508",
+            "relationship_label": "Same entity",
+        }
+    ]
 
 
 def test_different_relationships_share_resource_and_identifier(session):
@@ -473,6 +486,9 @@ def test_channel_card_and_parameter_exports_expose_semantic_references(engine):
             "relationship": "SAME_AS",
             "url": "https://www.uniprot.org/uniprotkb/Q92508",
             "external_version": None,
+            "resource_label": "UniProt",
+            "display_label": "UniProt Q92508",
+            "relationship_label": "Same entity",
         }
     ]
     assert card["gene"]["external_references"] == expected
@@ -515,6 +531,9 @@ def test_parameter_exports_aggregate_contributing_experiment_references(engine):
             "relationship": "PUBLISHED_IN",
             "url": "https://doi.org/10.7554/eLife.101923",
             "external_version": None,
+            "resource_label": "DOI",
+            "display_label": "DOI 10.7554/eLife.101923",
+            "relationship_label": "Publication",
         }
     ]
     comparison = parameter_comparison(engine, "p50")

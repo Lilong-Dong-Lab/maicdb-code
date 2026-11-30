@@ -54,9 +54,9 @@
   <tbody>
     {% for x in references %}
     <tr>
-      <th scope="row">{{ x.resource }}</th>
-      <td><a href="{{ x.url }}">{{ x.external_id }}</a></td>
-      <td>{{ x.relationship }}</td>
+      <th scope="row">{{ x.resource_label | default(x.resource) }}</th>
+      <td><a href="{{ x.url }}" target="_blank" rel="noopener noreferrer">{{ x.display_label | default(x.external_id) }}</a></td>
+      <td>{{ x.relationship_label | default(x.relationship) }}</td>
       <td>{{ x.external_version if x.external_version is not none else strings.card_xref_not_versioned }}</td>
     </tr>
     {% endfor %}

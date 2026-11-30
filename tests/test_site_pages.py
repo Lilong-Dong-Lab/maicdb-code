@@ -53,6 +53,9 @@ FROZEN1_CARD = {
                 "relationship": "SAME_AS",
                 "url": "https://www.uniprot.org/uniprotkb/P00000",
                 "external_version": None,
+                "resource_label": "UniProt",
+                "display_label": "UniProt P00000",
+                "relationship_label": "Same entity",
             },
             {
                 "resource": "ChEMBL_Target",
@@ -60,6 +63,9 @@ FROZEN1_CARD = {
                 "relationship": "RELATED_TO",
                 "url": "https://www.ebi.ac.uk/chembl/gcov/CHEMBL0000000",
                 "external_version": "2026-11",
+                "resource_label": "ChEMBL target",
+                "display_label": "ChEMBL target CHEMBL0000000",
+                "relationship_label": "Related",
             },
         ],
     },
@@ -100,6 +106,9 @@ FROZEN1_CARD = {
                             "relationship": "PUBLISHED_IN",
                             "url": "https://doi.org/10.0000/synthetic-p50",
                             "external_version": None,
+                            "resource_label": "DOI",
+                            "display_label": "DOI 10.0000/synthetic-p50",
+                            "relationship_label": "Publication",
                         }
                     ],
                     "constructs": [],
@@ -164,6 +173,9 @@ FROZEN1_CARD = {
                         "relationship": "SAME_AS",
                         "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL0000001",
                         "external_version": None,
+                        "resource_label": "ChEMBL compound",
+                        "display_label": "ChEMBL compound CHEMBL0000001",
+                        "relationship_label": "Same entity",
                     }
                 ],
                 "constructs": [],
@@ -556,6 +568,9 @@ SYNTH_P50_COMPARISON = {
             "relationship": "PUBLISHED_IN",
             "url": "https://doi.org/10.0000/synthetic-p50",
             "external_version": None,
+            "resource_label": "DOI",
+            "display_label": "DOI 10.0000/synthetic-p50",
+            "relationship_label": "Publication",
         }
     ],
 }
@@ -618,6 +633,9 @@ SYNTH_EXTERNAL_REFERENCE_PAGE = {
                     "relationship": "SAME_AS",
                     "url": "https://www.uniprot.org/uniprotkb/P00000",
                     "external_version": None,
+                    "resource_label": "UniProt",
+                    "display_label": "UniProt P00000",
+                    "relationship_label": "Same entity",
                 }
             ],
         }
@@ -829,20 +847,31 @@ def test_card_renders_semantic_external_reference_matrix(tmp_path):
             encoding="utf-8"
         )
         assert html.count(_strings(locale)["card_xref_heading"]) >= 1
+        assert "Protein Data Bank" not in html  # no resource in this fixture
         assert "P00000" in html
-        assert "SAME_AS" in html
+        assert "UniProt P00000" in html
+        expected_relationships = {
+            "en": ("Same entity", "Related"),
+            "zh": ("同一实体", "相关"),
+        }
+        assert expected_relationships[locale] == (
+            _strings(locale)["xref_same_as"],
+            _strings(locale)["xref_related_to"],
+        )
         assert "CHEMBL0000000" in html
-        assert "RELATED_TO" in html
+        assert "ChEMBL target CHEMBL0000000" in html
         assert "2026-11" in html
-        assert 'href="https://www.uniprot.org/uniprotkb/P00000"' in html
+        assert '<a href="https://www.uniprot.org/uniprotkb/P00000" target="_blank" rel="noopener noreferrer">UniProt P00000</a>' in html
 
 
 def test_card_renders_subject_semantic_external_reference_matrices(tmp_path):
     out = render_fixture(tmp_path)
     html = (out / "channels" / "frozen1" / "index.html").read_text(encoding="utf-8")
     assert "10.0000/synthetic-p50" in html
-    assert "PUBLISHED_IN" in html
+    assert _strings("en")["xref_published_in"] in html
+    assert "DOI 10.0000/synthetic-p50" in html
     assert "CHEMBL0000001" in html
+    assert "ChEMBL compound CHEMBL0000001" in html
     assert html.count('aria-label="External references"') >= 3
 
 
@@ -859,8 +888,9 @@ def test_external_reference_pages_render_every_supported_subject(tmp_path):
         assert _strings("zh")["external_references_page_title"] in zh
         if subject_type == "channel":
             assert "P00000" in en
-            assert "SAME_AS" in en
-            assert 'href="https://www.uniprot.org/uniprotkb/P00000"' in en
+            assert "UniProt P00000" in en
+            assert _strings("en")["xref_same_as"] in en
+            assert '<a href="https://www.uniprot.org/uniprotkb/P00000" target="_blank" rel="noopener noreferrer">UniProt P00000</a>' in en
         else:
             assert _strings("en")["external_references_no_rows"] in en
             assert _strings("zh")["external_references_no_rows"] in zh
@@ -871,7 +901,8 @@ def test_parameter_page_renders_aggregated_semantic_reference_matrix(tmp_path):
     html = (out / "parameters" / "p50" / "index.html").read_text(encoding="utf-8")
     assert html.count('aria-label="External references"') == 1
     assert "10.0000/synthetic-p50" in html
-    assert 'href="https://doi.org/10.0000/synthetic-p50"' in html
+    assert '<a href="https://doi.org/10.0000/synthetic-p50" target="_blank" rel="noopener noreferrer">DOI 10.0000/synthetic-p50</a>' in html
+    assert "Publication" in html
 
 
 def test_card_parameter_blocks_zero_rows_visible(tmp_path):
