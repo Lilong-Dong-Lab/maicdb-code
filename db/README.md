@@ -57,7 +57,10 @@ as-reported originals preserved) + **137 bioactivity** + **28 unmapped**
 **216 publications** (210 from the extraction corpus — 10 shared across layers
 — + 6 structure-only citations),
 **12 channels** (osca = one family row, four accessions in
-`external_reference`), **12 structures** (piezo1; 10/12 linked to their
+`external_reference`; all 12 carry canonical `protein_name`, per-channel
+`activation_mechanism`, and curated English `summary`; `PIEZO2` overrides the
+frozen vault config typo `Q9H5J5` with `Q9H5I5`, disclosed in
+`load-manifest.json`), **12 structures** (piezo1; 10/12 linked to their
 primary citations), **86 compounds** (85 role-resolved + the unroled
 silica-nanoparticle family), **133 variants**, **6 external references**.
 

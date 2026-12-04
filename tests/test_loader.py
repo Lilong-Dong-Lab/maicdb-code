@@ -319,3 +319,46 @@ def test_yoda1_keeps_inchikey(tmp_path):
     conn.close()
     assert keys.get("Yoda1") not in (None, "")
     assert sum(1 for v in keys.values() if v) >= 2
+
+
+@requires_vault
+def test_channel_identity_enrichment_and_mechanisms(tmp_path):
+    """All 12 channels carry populated protein_name, activation_mechanism,
+    and English summary; PIEZO2 overrides vault typo Q9H5J5 with Q9H5I5
+    and discloses it in the manifest; OSCA keeps uniprot_accession NULL."""
+    import sqlite3
+    out = tmp_path / "channels.sqlite"
+    manifest = load_vault(VAULT, out, require_tag=FREEZE_TAG)
+    assert any("Q9H5J5" in d and "Q9H5I5" in d for d in manifest["disclosures"])
+
+    conn = sqlite3.connect(out)
+    rows = conn.execute(
+        "SELECT gene_symbol, uniprot_accession, protein_name, "
+        "activation_mechanism, summary FROM channel ORDER BY id"
+    ).fetchall()
+    conn.close()
+    assert len(rows) == 12
+    by_gene = {
+        g: {
+            "uniprot": u,
+            "protein_name": p,
+            "mechanism": m,
+            "summary": s,
+        }
+        for g, u, p, m, s in rows
+    }
+    for gene, rec in by_gene.items():
+        assert rec["protein_name"], f"{gene} missing protein_name"
+        assert rec["mechanism"], f"{gene} missing activation_mechanism"
+        assert rec["summary"], f"{gene} missing summary"
+
+    assert by_gene["PIEZO2"]["uniprot"] == "Q9H5I5"
+    assert by_gene["OSCA"]["uniprot"] is None
+    assert by_gene["TRPV4"]["mechanism"] == "HYBRID"
+    assert by_gene["ASIC"]["mechanism"] == "DISPUTED"
+    assert by_gene["TMC"]["mechanism"] == "FORCE_FROM_FILAMENT"
+    for ffl_gene in (
+        "PIEZO1", "PIEZO2", "MscS", "MscL", "OSCA",
+        "TRESK", "TRAAK", "TREK-1", "TREK-2",
+    ):
+        assert by_gene[ffl_gene]["mechanism"] == "FORCE_FROM_LIPIDS"

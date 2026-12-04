@@ -102,13 +102,14 @@ layers, 2 by 3 layers; +6 structure-only citations from the raw PDB details)
 | Source | Column | Transform |
 |---|---|---|
 | configs `protein.gene_symbol` | `gene_symbol` | verbatim (PIEZO1, TRPV4, …) |
-| `protein.aliases` | `gene_aliases` | JSON list |
-| `protein.uniprot` | `uniprot_accession` | one accession per layer (mscl P0A742, mscs P0C0S1, …) — **except osca**: config carries slash-joined `O94886/Q5T3F8/Q9P1W3/Q9XEA1` (multi-gene family layer) → one family row per §6.2 (decided): accessions to external_reference, uniprot_accession NULL for that row |
-| configs family | `family` | PIEZO / TRP / K2P / OSCA_TMEM63 / MSCL_MSCS / TMC / DEG_ENaC_ASIC — enum covers all 12 layers (verified) |
-| — | `organism`, `organism_taxid` | canonical per gene: human (9606) for mammalian layers, E. coli for mscl/mscs — to be added as explicit config fields in A2 |
-| `protein.aliases[0..]` | `ortholog_group` | normalize to UPPERCASE gene symbol (§9 duty: case-fold so `Piezo1`/`PIEZO1` cannot split groups) |
-| — | `activation_mechanism` | Force-from-Lipids for PIEZO/MscL/MscS/OSCA/TRAAK-TREK per master summary; Force-from-Filament for TMC; mixed/undetermined for others — from a config table, cited to the master summary |
-| — | `ncbi_gene_id`, `sequence_length`, `go_terms`, `summary` | optional enrichment; NULL this load unless trivially sourced |
+| `protein.aliases` / `piezo1_cross_references.json` | `gene_aliases` | JSON list |
+| `protein.uniprot` + `CHANNEL_IDENTITY` | `uniprot_accession` | one accession per layer (mscl P0A742, mscs P0C0S1, …) — **except piezo2**: `CHANNEL_IDENTITY` overrides the frozen vault config's `Q9H5J5` (DOP1A) typo to `Q9H5I5` (disclosed in `load-manifest.json`), and **osca**: config carries slash-joined `O94886/Q5T3F8/Q9P1W3/Q9XEA1` (multi-gene family layer) → one family row per §6.2 (decided): accessions to `external_reference`, `uniprot_accession` NULL for that row |
+| `CHANNEL_IDENTITY` | `protein_name` | canonical UniProt recommended protein names for the 9 single-accession channels; UniProt-aligned group/subunit names for ASIC, OSCA, and TMC |
+| configs family | `family` | PIEZO / TRP / K2P / OSCA_TMEM63 / MSCL_MSCS / TMC / DEG_ENaC_ASIC — enum covers all 12 layers (`FAMILY_MAP`) |
+| `CHANNEL_IDENTITY` | `organism`, `organism_taxid` | canonical per layer: human (9606) for mammalian layers, *E. coli* (562) for mscl/mscs, *A. thaliana* (3702) for osca |
+| `protein.gene_symbol` | `ortholog_group` | normalize to UPPERCASE gene symbol (§9 duty: case-fold so `Piezo1`/`PIEZO1` cannot split groups) |
+| `CHANNEL_IDENTITY` | `activation_mechanism` | `ActivationMechanism` per channel (Kefauver et al. Nature 2020 master summary): `Force-from-Lipids` for PIEZO1/PIEZO2/MscS/MscL/OSCA/TRESK/TRAAK/TREK-1/TREK-2, `Force-from-Filament` for TMC, `Hybrid` for TRPV4, `Disputed` for ASIC |
+| `piezo1_cross_references.json` + `CHANNEL_IDENTITY` | `ncbi_gene_id`, `sequence_length`, `summary`, `go_terms` | `ncbi_gene_id` and `sequence_length` populated for PIEZO1; `summary` populated in English for all 12 channels (`CHANNEL_IDENTITY`, parallel to `site/zh-content.json`); `go_terms` NULL |
 | — | `source_db` = `UNIPROT`, `collected_date` = freeze date | provenance stub |
 
 ### 3.3 `structure` — 12 rows (piezo1 only)

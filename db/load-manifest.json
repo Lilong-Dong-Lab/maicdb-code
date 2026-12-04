@@ -18,6 +18,7 @@
   "disclosures": [
     "authors: 0 publications Zotero-enriched; first_author-only fallback for the rest",
     "publication title variants (first-seen kept): 6 DOIs",
+    "channel piezo2: uniprot_accession overridden from vault config 'Q9H5J5' to 'Q9H5I5'",
     "compound 'ruthenium red': InChIKey already used by an earlier case-variant name — descriptor key withheld",
     "unroled bioactivity modulators typed UNCLASSIFIED: ['Silica nanoparticles (Ludox SM30, ~10 nm)']",
     "compound descriptors: 4 / 86 carry InChIKey (piezo1 compounds descriptor CSV, name join; duplicate keys awarded to corpus-joining names)",

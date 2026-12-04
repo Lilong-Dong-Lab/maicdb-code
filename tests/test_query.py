@@ -817,6 +817,32 @@ def test_bioactivity_card_null_measurement_id_orders_stably():
     eng.dispose()
 
 
+def test_all_twelve_channel_cards_carry_metadata(engine):
+    """All 12 channel rows in the artifact carry non-empty protein_name,
+    activation_mechanism, and English summary; PIEZO2 carries Q9H5I5."""
+    expected_mechanisms = {
+        "PIEZO1": "FORCE_FROM_LIPIDS",
+        "PIEZO2": "FORCE_FROM_LIPIDS",
+        "TRPV4": "HYBRID",
+        "ASIC": "DISPUTED",
+        "MscS": "FORCE_FROM_LIPIDS",
+        "MscL": "FORCE_FROM_LIPIDS",
+        "OSCA": "FORCE_FROM_LIPIDS",
+        "TMC": "FORCE_FROM_FILAMENT",
+        "TRESK": "FORCE_FROM_LIPIDS",
+        "TRAAK": "FORCE_FROM_LIPIDS",
+        "TREK-1": "FORCE_FROM_LIPIDS",
+        "TREK-2": "FORCE_FROM_LIPIDS",
+    }
+    for gene, mechanism in expected_mechanisms.items():
+        card = channel_card(engine, gene, parameters=["p50"])
+        ident = card["gene"]
+        assert ident["protein_name"], gene
+        assert ident["summary"], gene
+        assert ident["activation_mechanism"] == mechanism, gene
+    assert channel_card(engine, "PIEZO2", parameters=["p50"])["gene"]["uniprot_accession"] == "Q9H5I5"
+
+
 def test_db_artifact_untouched_by_whole_suite():
     """HANDOFF §3 rule 1: the shipped artifact is never mutated — the DB
     file hash is unchanged by the entire query test suite."""
