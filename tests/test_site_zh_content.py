@@ -243,22 +243,28 @@ def test_db_zh_tree_fully_populated_no_en_fallback_leaks(tmp_path):
     run_build(out)
     site = out / "_site"
 
-    # channel summaries: zh on the ZH card, EN tree keeps not-recorded
+    # channel summaries: zh on the ZH card, EN DB summary on the EN card
+    # (never cross-leaking between locales)
     for gene in EXPECTED_GENES:
         slug = gene.lower()
         zh_page = (site / "zh" / "channels" / slug / "index.html").read_text(
             encoding="utf-8"
         )
-        assert zh["channels"][gene]["summary"] in zh_page, gene
         en_page = (site / "channels" / slug / "index.html").read_text(
             encoding="utf-8"
         )
-        assert zh["channels"][gene]["summary"] not in en_page, gene
-        # the EN tree's summary cell shows the not-recorded marker (the
-        # artifact's summary column is NULL this load — loader-mapping)
-        from tests.test_site_pages import _strings
-
-        assert _strings("en")["card_not_recorded"] in en_page, gene
+        en_card = json.loads(
+            (out / "_data" / "channels" / f"{slug}.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        en_summary = en_card["gene"]["summary"]
+        assert en_summary, gene
+        zh_summary = zh["channels"][gene]["summary"]
+        assert zh_summary in zh_page, gene
+        assert zh_summary not in en_page, gene
+        assert en_summary in en_page, gene
+        assert en_summary not in zh_page, gene
 
     # parameter labels: zh on every comparison page + the index
     zh_index = (site / "zh" / "parameters" / "index.html").read_text(

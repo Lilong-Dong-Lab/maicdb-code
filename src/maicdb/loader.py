@@ -39,6 +39,7 @@ from sqlalchemy.orm import Session
 
 from maicdb.accessions import AccessionGenerator, AccessionPrefix
 from maicdb.enums import (
+    ActivationMechanism,
     ActivityType,
     CompoundType,
     EntityType,
@@ -68,21 +69,166 @@ from maicdb.vault import (DEFAULT_TAG, FrozenVault, LAYERS,
 __all__ = ["load_vault", "main"]
 
 # ---- Canonical channel identity per layer (vault cross_references JSON where
-# ---- available; configs otherwise). organism/taxid: the curated canonical
-# ---- species per layer (human for mammalian layers, E. coli for mscl/mscs).
+# ---- available; configs + curated UniProt/master-summary attribution
+# ---- otherwise). organism/taxid: canonical species per layer (human for
+# ---- mammalian layers, E. coli for mscl/mscs, Arabidopsis for osca).
+# ---- protein_name: UniProt recommended protein names for single-accession
+# ---- layers and family/subunit names aligned to UniProt for multi-gene layers.
+# ---- activation_mechanism: ActivationMechanism per channel (Kefauver et al.
+# ---- Nature 2020 master summary: FFL for PIEZO/MscL/MscS/OSCA/K2P, FFF for TMC,
+# ---- Hybrid for TRPV4, Disputed for ASIC).
+# ---- summary: curated English channel summaries aligned to site/zh-content.json.
 CHANNEL_IDENTITY: dict[str, dict] = {
-    "piezo1": {"organism": "Homo sapiens", "taxid": 9606},
-    "piezo2": {"organism": "Homo sapiens", "taxid": 9606},
-    "trpv4": {"organism": "Homo sapiens", "taxid": 9606},
-    "asic": {"organism": "Homo sapiens", "taxid": 9606},
-    "mscs": {"organism": "Escherichia coli", "taxid": 562},
-    "mscl": {"organism": "Escherichia coli", "taxid": 562},
-    "osca": {"organism": "Arabidopsis thaliana", "taxid": 3702},
-    "tmc": {"organism": "Homo sapiens", "taxid": 9606},
-    "tresk": {"organism": "Homo sapiens", "taxid": 9606},
-    "traak": {"organism": "Homo sapiens", "taxid": 9606},
-    "trek-1": {"organism": "Homo sapiens", "taxid": 9606},
-    "trek-2": {"organism": "Homo sapiens", "taxid": 9606},
+    "piezo1": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        "protein_name": "Piezo-type mechanosensitive ion channel component 1",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Archetypal mammalian mechanically activated non-selective cation "
+            "channel gated directly by membrane tension (force-from-lipids "
+            "dome mechanism); mediates touch, vascular shear-stress sensing, "
+            "lymphatic development, and red blood cell volume regulation."
+        ),
+    },
+    "piezo2": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        # Frozen vault config tools/literature-mining/configs/piezo2.yaml
+        # records Q9H5J5 (Protein DOP1A in UniProt); human PIEZO2 is Q9H5I5.
+        "uniprot_override": "Q9H5I5",
+        "protein_name": "Piezo-type mechanosensitive ion channel component 2",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Second mammalian PIEZO family member, essential for gentle touch, "
+            "proprioception, and visceral mechanosensation including bladder "
+            "filling; generally considered to gate via the force-from-lipids "
+            "dome mechanism like PIEZO1."
+        ),
+    },
+    "trpv4": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        "protein_name": "Transient receptor potential cation channel subfamily V member 4",
+        "activation_mechanism": ActivationMechanism.HYBRID,
+        "summary": (
+            "Polymodal Ca2+-permeable TRP vanilloid cation channel activated "
+            "by osmotic, thermal, and mechanical stimuli; its mechanosensitivity "
+            "is widely considered hybrid or indirect via cytoskeletal/ECM "
+            "tethering and membrane lipids, contributing to osmoregulation "
+            "and vascular tone."
+        ),
+    },
+    "asic": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        "protein_name": "Acid-sensing ion channels (ASIC1-4) and ENaC subunits",
+        "activation_mechanism": ActivationMechanism.DISPUTED,
+        "summary": (
+            "Acid-sensing ion channels (DEG/ENaC superfamily) implicated in "
+            "mammalian somatosensation and baroreception; whether ASIC/ENaC "
+            "subunits are inherently mechanosensitive remains disputed, with "
+            "mechanical responses potentially mediated indirectly via "
+            "cytoskeletal or ECM coupling."
+        ),
+    },
+    "mscs": {
+        "organism": "Escherichia coli",
+        "taxid": 562,
+        "protein_name": "Small-conductance mechanosensitive channel",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Bacterial small-conductance mechanosensitive channel forming a "
+            "homoheptameric osmotic safety valve alongside MscL in "
+            "prokaryotes; gated directly by lipid bilayer tension "
+            "(force-from-lipids) with voltage-dependent adaptation."
+        ),
+    },
+    "mscl": {
+        "organism": "Escherichia coli",
+        "taxid": 562,
+        "protein_name": "Large-conductance mechanosensitive channel",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Bacterial large-conductance mechanosensitive channel and the "
+            "canonical force-from-lipids prototype; homopentameric emergency "
+            "osmotic valve that opens a large non-selective pore under high "
+            "membrane tension to prevent cell lysis."
+        ),
+    },
+    "osca": {
+        "organism": "Arabidopsis thaliana",
+        "taxid": 3702,
+        "protein_name": "Hyperosmolality-gated calcium-permeable channels (OSCA1.1 / TMEM63A-C)",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Conserved OSCA/TMEM63 family anchored by plant Arabidopsis "
+            "OSCA1.1 alongside animal TMEM63A-C orthologs; dimeric "
+            "high-threshold osmosensitive and mechanosensitive cation channels "
+            "gated by lipid bilayer tension (force-from-lipids)."
+        ),
+    },
+    "tmc": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        "protein_name": "Transmembrane channel-like proteins 1 and 2 (TMC1/TMC2)",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_FILAMENT,
+        "summary": (
+            "Transmembrane channel-like proteins 1 and 2 (TMC1/TMC2), the "
+            "core pore-forming candidates of the inner-ear hair cell "
+            "mechano-electrical transduction (MET) complex; gated via "
+            "tip-link tension (force-from-filament) for hearing and balance."
+        ),
+    },
+    "tresk": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        "protein_name": "Potassium channel subfamily K member 18",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Two-pore domain potassium (K2P) leak channel (KCNK18) abundantly "
+            "expressed in dorsal root ganglion sensory neurons; modulates "
+            "background K+ conductance and neuronal excitability with "
+            "reported sensitivity to membrane stretch and lipids."
+        ),
+    },
+    "traak": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        "protein_name": "Potassium channel subfamily K member 4",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Mechanosensitive two-pore domain potassium (K2P, KCNK4) leak "
+            "channel of the TREK subfamily; directly gated by membrane "
+            "tension (force-from-lipids) as well as temperature and "
+            "polyunsaturated fatty acids to hyperpolarize excitable membranes."
+        ),
+    },
+    "trek-1": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        "protein_name": "Potassium channel subfamily K member 2",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Mechanosensitive two-pore domain potassium (K2P, KCNK2) leak "
+            "channel gated directly by lipid bilayer tension "
+            "(force-from-lipids) and modulated by temperature, intracellular "
+            "acidosis, and lipids; regulates sensory neuron excitability and "
+            "pain signaling."
+        ),
+    },
+    "trek-2": {
+        "organism": "Homo sapiens",
+        "taxid": 9606,
+        "protein_name": "Potassium channel subfamily K member 10",
+        "activation_mechanism": ActivationMechanism.FORCE_FROM_LIPIDS,
+        "summary": (
+            "Mechanosensitive two-pore domain potassium (K2P, KCNK10) leak "
+            "channel closely related to TREK-1; gated directly by membrane "
+            "tension (force-from-lipids) with complementary tissue "
+            "distribution and pharmacological sensitivity in sensory neurons."
+        ),
+    },
 }
 
 # ---- config family string → Family enum (extraction granularity groups
@@ -96,18 +242,6 @@ FAMILY_MAP = {
     "MscS": Family.MSCL_MSCS,
     "TMC": Family.TMC,
     "DEG/ENaC": Family.DEG_ENaC_ASIC,
-}
-
-# Activation mechanism per family (vault master-summary attribution; the
-# spec §3.2 config table).
-ACTIVATION_MECHANISM = {
-    "PIEZO": "Force-from-Lipids",
-    "TRP": "Force-from-Lipids",
-    "K2P": "Force-from-Lipids",
-    "OSCA/TMEM63": "Force-from-Lipids",
-    "MscL/MscS": "Force-from-Lipids",
-    "DEG/ENaC/ASIC": "Force-from-Lipids",
-    "TMC": "Force-from-Filament",
 }
 
 # ---- Pre-authorized unit conversions (vault staging loader, verbatim port).
@@ -374,9 +508,13 @@ def load_vault(vault: Path, out_sqlite: Path,
             if layer == "piezo1" and piezo1_xref:
                 # cross_references JSON is the richer identity source for piezo1
                 extra = dict(ncbi_gene_id=piezo1_xref.get("ncbi_gene_id"),
-                             sequence_length=piezo1_xref.get("sequence_length"),
-                             summary=None)
+                             sequence_length=piezo1_xref.get("sequence_length"))
                 aliases = list(piezo1_xref.get("gene_aliases") or aliases)
+            if ident.get("uniprot_override") and uni != ident["uniprot_override"]:
+                manifest["disclosures"].append(
+                    f"channel {layer}: uniprot_accession overridden from vault "
+                    f"config {uni!r} to {ident['uniprot_override']!r}")
+                uni = ident["uniprot_override"]
             if layer == "osca":
                 # DECIDED §6.2: one family row; the four accessions → xrefs.
                 for a in [u for u in uni.split("/") if u]:
@@ -389,10 +527,12 @@ def load_vault(vault: Path, out_sqlite: Path,
                 maicdb_id=acc.next(AccessionPrefix.CHANNEL),
                 gene_symbol=p["gene_symbol"], gene_aliases=aliases or None,
                 uniprot_accession=uni or None,
+                protein_name=ident["protein_name"],
                 organism=ident["organism"], organism_taxid=ident["taxid"],
                 family=family,
-                activation_mechanism=ACTIVATION_MECHANISM.get(p["family"]),
+                activation_mechanism=ident["activation_mechanism"],
                 ortholog_group=p["gene_symbol"].upper(),
+                summary=ident["summary"],
                 source_db=SourceDb.UNIPROT, collected_date=freeze_date,
                 publication_id=None, created_at=freeze_epoch, **extra)
             s.add(ch)
