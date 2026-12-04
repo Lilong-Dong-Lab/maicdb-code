@@ -67,7 +67,8 @@ frozen-surface files (new frozen content → new tag + regenerated
 manifest). Untracked scratch files stay tolerated (the inventory is
 tracked-files-only — the 47-file-incident semantics). Shallow clones work
 (no history traversal, only blob reads). `require_tag=None` retains the
-no-freeze-check probe semantics (hash check included).
+no-freeze-check probe semantics (all freeze checks skipped, the hash
+check among them).
 
 **Chain.** `db/load-manifest.json` gains `freeze_manifest_sha256` (sha256
 of the freeze manifest's bytes), and `census.manifest_anchor_problems`

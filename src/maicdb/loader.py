@@ -13,8 +13,9 @@ conversions, the three-way row routing (960 biophysics / 137 bioactivity /
 28 unmapped, incl. the 131 gap-adjudicated migrations), and the
 modulator-role dedup with majority-frequency resolution.
 
-Determinism: every row's ``created_at`` is pinned to :data:`freeze_epoch`
-(the data-freeze date, not wall-clock) and insert order follows sorted keys,
+Determinism: every row's ``created_at`` is pinned to the freeze epoch
+derived from the freeze manifest's ``freeze_date`` (the data-freeze date,
+not wall-clock) and insert order follows sorted keys,
 so the SQL dump is byte-stable for a given vault state. The ``server_default``
 timestamps remain for interactive/ORM use; the loader overrides them.
 

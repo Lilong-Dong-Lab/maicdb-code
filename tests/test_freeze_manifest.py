@@ -152,6 +152,12 @@ def test_tamper_rows_total_mismatch(synth_vault, tmp_path):
     _write_manifest(p, fm)
     with pytest.raises(RuntimeError, match="rows_total 999"):
         load_freeze_manifest(p)
+    # Non-integer escape form (hand-edited JSON): named error, not a
+    # TypeError from the sum comparison (gate NIT-2, 2026-12-04).
+    fm["rows_total"] = "999"
+    _write_manifest(p, fm)
+    with pytest.raises(RuntimeError, match="rows_total must be an integer"):
+        load_freeze_manifest(p)
 
 
 def test_tamper_rows_per_layer_keys(synth_vault, tmp_path):
@@ -161,11 +167,20 @@ def test_tamper_rows_per_layer_keys(synth_vault, tmp_path):
     _write_manifest(p, fm)
     with pytest.raises(RuntimeError, match="!= the 12 corpus layers"):
         load_freeze_manifest(p)
+    # Non-integer VALUE (keys intact) — named error, not a TypeError from
+    # sum() (gate NIT-2, 2026-12-04).
+    fm = _build(synth_vault)
+    fm["rows_per_layer"]["traak"] = "4"
+    _write_manifest(p, fm)
+    with pytest.raises(RuntimeError, match="values must be integers"):
+        load_freeze_manifest(p)
 
 
 def test_tamper_digest_not_hex64(synth_vault, tmp_path):
-    """Both escape forms raise: wrong-length ('deadbeef') and the
-    length-64-but-non-hex vector (a bare ``len`` check would pass it)."""
+    """Escape forms raise: wrong-length ('deadbeef'), the
+    length-64-but-non-hex vector (a bare ``len`` check would pass it), and
+    the non-string forms (int / list — a bare ``re.fullmatch`` would raise
+    TypeError instead of the named RuntimeError; gate NIT-2, 2026-12-04)."""
     p = tmp_path / "fm.json"
     fm = _build(synth_vault)
     f = next(iter(fm["files"]))
@@ -174,6 +189,14 @@ def test_tamper_digest_not_hex64(synth_vault, tmp_path):
     with pytest.raises(RuntimeError, match="not a sha256 hex digest"):
         load_freeze_manifest(p)
     fm["files"][f] = "z" * 64
+    _write_manifest(p, fm)
+    with pytest.raises(RuntimeError, match="not a sha256 hex digest"):
+        load_freeze_manifest(p)
+    fm["files"][f] = 12345
+    _write_manifest(p, fm)
+    with pytest.raises(RuntimeError, match="not a sha256 hex digest"):
+        load_freeze_manifest(p)
+    fm["files"][f] = ["a" * 64]
     _write_manifest(p, fm)
     with pytest.raises(RuntimeError, match="not a sha256 hex digest"):
         load_freeze_manifest(p)
@@ -195,6 +218,14 @@ def test_tamper_counts_sum_mismatch(synth_vault, tmp_path):
                     "unmapped": 0}
     _write_manifest(p, fm)
     with pytest.raises(RuntimeError, match="conservation counts sum"):
+        load_freeze_manifest(p)
+    # Non-integer count value — named error, not a TypeError from sum()
+    # (gate NIT-2, 2026-12-04).
+    fm = _build(synth_vault)
+    fm["counts"] = {"biophysics": 2 * len(LAYERS), "bioactivity": "1",
+                    "unmapped": 0}
+    _write_manifest(p, fm)
+    with pytest.raises(RuntimeError, match="counts values must be integers"):
         load_freeze_manifest(p)
 
 

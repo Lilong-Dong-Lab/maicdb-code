@@ -238,12 +238,23 @@ def load_freeze_manifest(path: Path | None = None) -> tuple[dict, str]:
     if sorted(fm["rows_per_layer"]) != sorted(LAYERS):
         raise RuntimeError(
             f"freeze manifest {p}: rows_per_layer keys != the 12 corpus layers")
+    rt = fm["rows_total"]
+    if not isinstance(rt, int) or isinstance(rt, bool):
+        raise RuntimeError(
+            f"freeze manifest {p}: rows_total must be an integer, got {rt!r}")
+    bad_layers = [k for k, v in fm["rows_per_layer"].items()
+                  if not isinstance(v, int) or isinstance(v, bool)]
+    if bad_layers:
+        raise RuntimeError(
+            f"freeze manifest {p}: rows_per_layer values must be integers, "
+            f"got non-integer {bad_layers}")
     if fm["rows_total"] != sum(fm["rows_per_layer"].values()):
         raise RuntimeError(
             f"freeze manifest {p}: rows_total {fm['rows_total']} != "
             f"sum(rows_per_layer) {sum(fm['rows_per_layer'].values())}")
     for f, digest in fm["files"].items():
-        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        if not isinstance(digest, str) or \
+                not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise RuntimeError(
                 f"freeze manifest {p}: {f}: digest is not a sha256 hex digest")
     counts = fm.get("counts")
@@ -252,6 +263,13 @@ def load_freeze_manifest(path: Path | None = None) -> tuple[dict, str]:
         if missing:
             raise RuntimeError(
                 f"freeze manifest {p}: counts missing fact tables {missing}")
+        bad_counts = [t for t in FACT_TABLES
+                      if not isinstance(counts[t], int)
+                      or isinstance(counts[t], bool)]
+        if bad_counts:
+            raise RuntimeError(
+                f"freeze manifest {p}: counts values must be integers, "
+                f"got non-integer {bad_counts}")
         facts = sum(counts[t] for t in FACT_TABLES)
         if facts != fm["rows_total"]:
             raise RuntimeError(

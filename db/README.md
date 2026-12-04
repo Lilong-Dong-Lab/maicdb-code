@@ -22,7 +22,8 @@ The formal-schema database loaded from the vault's frozen curation corpus.
   (a zero-row retarget of `data-v1.1`: identical 1125-row corpus — the vault
   delta is additive piezo1/piezo2 corroboration artifacts only)
   (see the manifest's `vault_head` / `data_freeze_tag` — the dump embeds the
-  exact vault commit it was loaded from; determinism is per-vault-state).
+  freeze point the manifest pins (`vault_head`, the freeze tag's commit,
+  deliberately not the checkout HEAD); determinism is per-vault-state).
 - **Freeze enforcement**: the loader verifies the tag is an ancestor of the
   vault HEAD, then hash-checks every frozen-surface file against
   `db/freeze-manifest.json` (git blob bytes — stable across LFS smudge
