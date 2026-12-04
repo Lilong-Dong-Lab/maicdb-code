@@ -59,6 +59,14 @@ def synth_vault(tmp_path):
     (cfg / "piezo1.yaml").write_text("benchmark: synthetic\n", encoding="utf-8")
     (cfg / "piezo1_notes.json").write_text("{}\n", encoding="utf-8")
     _git(vault, "init", "-q")
+    # Repo-local identity, set BEFORE any commit or tag: CI runners have no
+    # git identity anywhere, and their hostnames yield `user@host.(none)`
+    # emails that git's strict ident rejects — bare annotated `tag -a` (no
+    # per-command -c flags, unlike _commit) exited 128 there (2026-11-16).
+    # Repo-local config covers every later git call in this repo, tags
+    # included, on any host.
+    _git(vault, "config", "user.email", "test@example.com")
+    _git(vault, "config", "user.name", "test")
     _git(vault, "add", "-A")
     _commit(vault)
     _git(vault, "tag", "-a", TAG, "-m", "synthetic freeze")
