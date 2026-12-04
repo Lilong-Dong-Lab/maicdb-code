@@ -9,7 +9,9 @@ This file provides guidance to Claude Code when working in this repository.
 `Lilong-Dong-Lab/Project_DataBase_MAICDB` is the curation/data authority;
 this repo owns the formal schema (SQLAlchemy 2.0 ORM → SQLite), the loader,
 and future query tooling. Data never lives here — it is loaded from the vault's
-frozen corpus releases (currently tag **`data-v1.0`**, 1100 rows).
+frozen corpus releases; the current freeze is pinned by executable truth, not
+prose: `db/load-manifest.json` (`vault_head`) and
+`tests/census_snapshot.json` (`freeze_tag`).
 
 - Schema authority (doc side): vault `report/MAICDB_Schema_Design.md` (§4
   delegates column-level authority to `src/maicdb/models.py`).
@@ -21,24 +23,19 @@ frozen corpus releases (currently tag **`data-v1.0`**, 1100 rows).
 
 ```bash
 uv sync                      # install deps
-uv pip install -e .          # editable install (REQUIRED before pytest in a fresh venv)
+uv pip install -e .          # editable install (optional AFTER the quirk-1 heal; unreliable alone — KNOWN-QUIRKS quirks 1–2; tests run without it)
 PYTHONPATH=src uv run pytest tests/ -q   # the test suite (vault/artifact-dependent tests auto-skip; CI pins the summary — .github/workflows/ci.yml + KNOWN-QUIRKS quirk 3)
 uv run maicdb-init-db --help     # create the DB from ORM metadata
 uv run maicdb-dump-schema --help # render DDL
 git config core.hooksPath .githooks  # once per CLONE (incl. every /tmp throwaway clone — the default hooksPath does NOT travel with a clone; a missing line means no lint/pin/suite guard before commit)
 ```
 
-**Sibling repos on this machine** (the freeze protocol jumps between them;
-absolute paths, typo-proof):
-`maicdb-code` → `/Users/hugodong/Documents/AcademicWorkplace/02_RESEARCH_LABORATORY/Active_Projects/maicdb-code`
-`vault` → `/Users/hugodong/Documents/AcademicWorkplace/02_RESEARCH_LABORATORY/Active_Projects/Project_DataBase_MAICDB`
+Sibling-repo paths (vault checkout layout): `docs/agents/vault-ops.md`
+is the authority — one table, not a CLAUDE.md copy that can drift.
 
-**Known env anomaly (root-caused 2026-09-02)**: the venv's `.pth` files can
-carry the macOS BSD `hidden` flag (an external watcher re-applies it);
-CPython 3.12's site.py skips UF_HIDDEN pth files → `import maicdb` fails.
-Reliable heals: `chflags nohidden .venv/lib/python3.12/site-packages/*.pth`,
-or prefix commands with `PYTHONPATH=src`, or a wheel install. (`uv pip
-install -e .` alone is NOT reliable — the flag comes back.)
+**Known env anomaly** (venv `.pth` hidden flag; also a `.git` variant):
+`KNOWN-QUIRKS.md` quirks 1–2 are the authority. Scripted contexts use the
+`PYTHONPATH=src` prefix; `uv pip install -e .` alone is not reliable.
 
 ## Git/PR workflow (same discipline as the vault)
 
