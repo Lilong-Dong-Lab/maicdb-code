@@ -699,9 +699,9 @@ _AFFIRMATIVE_STATUSES = {
     "verified: true",
     # Chinese counterparts (T-LOC) — all five EN forms ported per the
     # rule-4 translation rule (the original vector set is the contract,
-    # none dropped): 已核验/已验证=verified, 核验：已核验=verification:
-    # verified, 状态：已验证=status: verified, 已再核验=re-verified,
-    # 已核验：真=verified: true
+    # none dropped): each EN status above pairs with its zh whole-value
+    # rendering; the zh strings themselves are the set members below
+    # (data, not prose).
     "已核验",
     "已验证",
     "核验：已核验",
