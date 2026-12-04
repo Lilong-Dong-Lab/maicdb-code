@@ -116,8 +116,10 @@ _SIBLING_SQL = sql_text(
     "AND publication_id = :publication_id AND maicdb_id != :maicdb_id"
 )
 
-# "same fit as the p50 row", "same group fit as T1/2 row",
-# "same fitted gradient", "same Fig 5A fit as WT p50 row", "同一拟合".
+# Marker phrasings observed in the corpus: "same fit as the p50 row",
+# "same group fit as T1/2 row", "same fitted gradient", "same Fig 5A fit
+# as WT p50 row" — plus the zh same-fit marker, kept in the pattern
+# literal below (corpus data, not prose).
 MARKER_RE = re.compile(r"same(?:\s+\S+){0,3}?\s+fit|同一拟合", re.IGNORECASE)
 
 # Marker text that names the target parameter. "P1/2" is how several
@@ -132,9 +134,10 @@ def _classify_marker(haystack: str, marker_start: int, marker_end: int) -> str:
     """Classify by the parameter hints in the marker's own sentence.
 
     The marker fragment alone is too short ("same fit") — the target is
-    named in its tail ("same fit as the p50 row", "与 P1/2 同一拟合").
-    The sentence is the marker's surrounding text bounded by CJK/ASCII
-    sentence punctuation and newlines.
+    named in its tail ("same fit as the p50 row"; the zh corpus form is
+    the zh marker from ``MARKER_RE`` plus a "P1/2"-style parameter
+    token). The sentence is the marker's surrounding text bounded by
+    CJK/ASCII sentence punctuation and newlines.
     """
     start = max(
         (haystack.rfind(sep, 0, marker_start) + 1 for sep in _SENTENCE_SEPS),

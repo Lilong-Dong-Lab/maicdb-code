@@ -38,6 +38,14 @@ bash "$(dirname "$0")/../scripts/check-tag-literals.sh" || {
     echo "hook: stale tag literals in src/maicdb/analysis/ — blocked (--no-verify overrides)" >&2
     exit 1
 }
+# Repo prose is English (CODING_STANDARDS rule 5 — user decision A,
+# retro 2026-11-04; guard born from the agent-text audit): zh in
+# comments/docstrings/CLI-output surfaces is a finding; zh inside
+# string literals/fixtures is data. Allowlist: site/, db/.
+bash "$(dirname "$0")/../scripts/check-english-prose.sh" || {
+    echo "hook: non-English repo prose (CODING_STANDARDS rule 5) — blocked (--no-verify overrides)" >&2
+    exit 1
+}
 bash "$(dirname "$0")/../scripts/check-suite-matrix.sh" --pins || {
     echo "hook: declared suite pins drifted (see scripts/check-suite-matrix.sh) — blocked (--no-verify overrides)" >&2
     exit 1

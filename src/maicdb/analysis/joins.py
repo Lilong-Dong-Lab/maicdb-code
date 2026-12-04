@@ -8,7 +8,8 @@ defines the join in two honest steps:
 
 1. Discovery — slope-only rows whose ``condition_key`` or
    ``extractor_note`` carries a same-fit marker (English "same … fit" or
-   Chinese "同一拟合") are paired with every sibling row of the same
+   its zh counterpart — the zh literal lives in ``MARKER_RE`` in
+   ``harmonization.py``) are paired with every sibling row of the same
    channel and publication that has the marker's target parameter.
    Every candidate carries its marker — nothing is silently joined.
    Discovery lives in the harmonization corpus (:attr:`HarmonizedCorpus.same_fit`

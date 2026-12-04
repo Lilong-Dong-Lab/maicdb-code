@@ -154,7 +154,8 @@ def test_zh_frozen_disclosure_is_not_an_affirmative_status():
     """M1 pattern: the zh wording as a whole is not an affirmative
     verification status — against the render-layer walker's status set
     (single source, Chinese forms included since T-LOC), never a
-    hand-copied twin that can drift. Negation prose ("未经过再核验")
+    hand-copied twin that can drift. Negation prose (the disclosure's
+    zh not-re-verified clause, a substring rather than a whole value)
     passes by the whole-value boundary rule."""
     from tests.test_site_pages import _AFFIRMATIVE_STATUSES
 
