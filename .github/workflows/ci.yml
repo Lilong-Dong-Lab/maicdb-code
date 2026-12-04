@@ -39,6 +39,16 @@ jobs:
         run: |
           bash scripts/check-tag-literals.sh --selftest
           bash scripts/check-tag-literals.sh
+      - name: Repo prose is English (CODING_STANDARDS rule 5)
+        # Agent-text audit: the rule-5 reviewer drill becomes a guard.
+        # Scope: comments + docstrings in .py (tokenized — zh inside
+        # string literals/fixtures is data and stays); whole-file scans
+        # of .sh/.yml/.toml/.cff (CLI-output surfaces). Markdown, JSON,
+        # and SQL are doc/data surfaces out of scope; allowlist: site/
+        # and db/. Self-test first (rule 4: guards self-vector).
+        run: |
+          bash scripts/check-english-prose.sh --selftest
+          bash scripts/check-english-prose.sh
       - name: Site build, both locales (byte-stable)
         # M3-T7 (issue #42): CI builds the site exactly as a human/deploy
         # does — default --out into gitignored site/_data + site/_site —
