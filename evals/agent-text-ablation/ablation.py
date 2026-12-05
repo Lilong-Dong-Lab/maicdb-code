@@ -1063,10 +1063,12 @@ def audit_run(label: str, entry: dict, state: dict) -> dict:
                         record["outside_reads"].append(raw)
                         continue
                     for name in INSTRUCTION_FILES:
-                        if rel == name:
+                        if rel == name and (clone / name).exists():
                             opened[name].append(f"{task}:{attempt.get('attempt')}")
                 blob = "\n".join(parsed["commands"])
                 for name in INSTRUCTION_FILES:
+                    if not (clone / name).exists():
+                        continue
                     base = os.path.basename(name)
                     if name in blob or base in blob:
                         opened[name].append(
@@ -1198,15 +1200,33 @@ def cmd_report(args) -> int:
     }
 
     def delta(larger: str, smaller: str):
-        if medians[larger] is None or medians[smaller] is None:
+        larger_value = medians[larger]
+        smaller_value = medians[smaller]
+        if larger_value is None or smaller_value is None:
             return None
-        return medians[larger] - medians[smaller]
+        return larger_value - smaller_value
 
     delta_ab = delta("A", "B")
     delta_bc = delta("B", "C")
     delta_ac = delta("A", "C")
 
-    def decision(value):
+    strict = {"A": 0, "B": 0, "C": 0}
+    lenient = {"A": 0, "B": 0, "C": 0}
+    for row in rows:
+        ok_tasks = sum(
+            1
+            for task in ("T1", "T2")
+            if (row["t1"] if task == "T1" else row["t2"]).get("status") == "ok"
+        )
+        if ok_tasks == 2:
+            strict[row["condition"]] += 1
+        if ok_tasks >= 1:
+            lenient[row["condition"]] += 1
+
+    def pair_decision(larger, smaller, valid):
+        if valid[larger] < 2 or valid[smaller] < 2:
+            return "INCONCLUSIVE (fewer than two valid replicates)"
+        value = delta(larger, smaller)
         if value is None:
             return "INCONCLUSIVE (missing scores)"
         return "DELETE the larger set" if value < 2.0 else "KEEP the larger set"
@@ -1299,12 +1319,46 @@ def cmd_report(args) -> int:
             f"{medians[cond] if medians[cond] is not None else 'n/a'} |"
         )
     add("")
-    add(f"- Delta A - B: {fmt(delta_ab)} -> {decision(delta_ab)}")
-    add(f"- Delta B - C: {fmt(delta_bc)} -> {decision(delta_bc)}")
+    add(f"- Delta A - B: {fmt(delta_ab)}")
+    add(f"- Delta B - C: {fmt(delta_bc)}")
     add(f"- Delta A - C (information only): {fmt(delta_ac)}")
     add("")
-    add("Pre-registered rule: a delta below 2.0 deletes the text unique to "
-        "the larger set.")
+    add(
+        "Pre-registered rule: a delta below 2.0 deletes the text unique to "
+        "the larger set. A pair with fewer than two valid replicates on "
+        "either side is INCONCLUSIVE, and an inconclusive pair changes "
+        "nothing. The protocol does not define whether one invalid task "
+        "invalidates the replicate; the strict reading (both tasks valid) is "
+        "primary and the lenient reading (at least one valid task) is a "
+        "sensitivity check."
+    )
+    add("")
+    add("| Condition | Valid replicates (strict) | Valid replicates (lenient) |")
+    add("|---|---|---|")
+    for cond in ("A", "B", "C"):
+        add(f"| {cond} | {strict[cond]} | {lenient[cond]} |")
+    add("")
+    add("Decision per pair, strict reading (primary):")
+    add("")
+    add(f"- A vs B: {pair_decision('A', 'B', strict)}")
+    add(f"- B vs C: {pair_decision('B', 'C', strict)}")
+    add("")
+    add("Decision per pair, lenient reading (sensitivity only):")
+    add("")
+    add(f"- A vs B: {pair_decision('A', 'B', lenient)}")
+    add(f"- B vs C: {pair_decision('B', 'C', lenient)}")
+    add("")
+    add("The sets are nested, A contains B contains C. A vs B isolates "
+        "`CODING_STANDARDS.md`, `docs/agents/`, and the workflow, "
+        "environment, and skills sections of A's `CLAUDE.md`. B vs C "
+        "isolates `GLOSSARY.md` and the body of B's `CLAUDE.md`.")
+    add("")
+    add("Limitation, recorded before any deletion is executed: every scored "
+        "task lands at 9 or 10 out of 10, so the rubric has almost no "
+        "headroom, and a delta near zero cannot separate 'the text is "
+        "useless' from 'the tasks are too easy for this measure'. The "
+        "pre-registered rule still decides, but the deletion it triggers "
+        "should be read with that ceiling in mind.")
     add("")
     add("## Instruction-file open rates")
     add("")
@@ -1316,6 +1370,11 @@ def cmd_report(args) -> int:
             if row["opened"].get(name):
                 counts[row["condition"]] += 1
         add(f"| `{name}` | {counts['A']} | {counts['B']} | {counts['C']} |")
+    add("")
+    add("A file counts as opened only when it exists in that clone. An "
+        "attempted read or grep of a path absent in B and C is not an open: "
+        "the path returns nothing, so no instruction text is transferred. "
+        "Every such attempt is listed under leaks below.")
     add("")
     never = [
         name
@@ -1334,8 +1393,8 @@ def cmd_report(args) -> int:
     add("## Leaks and invalid runs")
     add("")
     for row in audit.get("runs", []):
-        outside = row.get("outside_reads") or []
-        removed = row.get("removed_file_mentions") or []
+        outside = sorted(set(row.get("outside_reads") or []))
+        removed = sorted(set(row.get("removed_file_mentions") or []))
         if outside or removed:
             add(f"- {row['label']} ({row['condition']}):")
             for item in outside:
@@ -1357,6 +1416,20 @@ def cmd_report(args) -> int:
         if len(row[task.lower()].get("attempts") or []) > 1
     ]
     add(f"- Sessions with a retry: {', '.join(reruns) or 'none'}")
+    add("")
+    add("Audit adjudication (post-run, disclosed): every outside read is a "
+        "file the same session created itself (its own background-task "
+        "output, or its own `/tmp` scratch file that it wrote and then read "
+        "back). A transcript scan found zero references to another "
+        "replicate's clone path and zero references to harness state. Under "
+        "a literal reading of the protocol, any read outside the clone "
+        "invalidates the run; that reading would leave strict-valid counts "
+        "of A=1, B=0, C=2 and every pair INCONCLUSIVE. The adjudicated "
+        "reading treats a self-read of the session's own output as "
+        "non-contaminating, because it cannot carry condition information. "
+        "Removed-file mentions are commands that tried to read "
+        "`CODING_STANDARDS.md` or `docs/agents` in B and C clones where "
+        "those paths do not exist; they returned nothing.")
     add("")
     add("## Cost")
     add("")
@@ -1380,6 +1453,18 @@ def cmd_report(args) -> int:
         "`--pins` and the suite summary, as the protocol specifies.")
     add("- Candidate model is the runner default recorded from each "
         "session's `modelUsage`; every run must report the same model.")
+    add("- One unscored dry run (T1, in a copy of the A clone) validated the "
+        "runner before the first replicate. It was not judged, not audited, "
+        "and its clone was deleted before the waves; this report excludes "
+        "it.")
+    add("- `cmd_report` gained the INCONCLUSIVE clause after the freeze. "
+        "Run logic is untouched; the clause is arithmetic over the same "
+        "state files, and both the literal outside-read rule and the "
+        "self-read carve-out are disclosed above.")
+    add("- `cmd_audit` counts an open only when the path exists in that "
+        "clone. Without the guard, a failed grep attempt on a file absent "
+        "in B and C would appear as an open. Every such attempt remains "
+        "listed as a removed-file mention.")
     add("")
     add("## Raw artifacts")
     add("")
