@@ -1,6 +1,6 @@
 # Agent-text ablation: run report
 
-Generated: 2026-12-06T16:29:02+08:00
+Generated: 2026-12-06T16:40:20+08:00
 
 Protocol: `docs/research/2026-12-04-agent-text-ablation-protocol.md` (commit `06586282e608a137d3fa1d5a51781ca2902a7f2e`).
 
@@ -190,7 +190,7 @@ Files opened by zero A replicates (prune candidates, not deleted by that count a
 - Invalid sessions: R-03 T2: empty diff, R-02 T2: empty diff, R-06 T1: empty diff
 - Sessions with a retry: R-03 T2 attempt count 2, R-07 T1 attempt count 2, R-02 T2 attempt count 2, R-05 T2 attempt count 2, R-06 T1 attempt count 2, R-06 T2 attempt count 2
 
-Audit adjudication (post-run, disclosed): every outside read is a file the same session created itself (its own background-task output, or its own `/tmp` scratch file that it wrote and then read back), and every outside path named in a shell command is likewise a file the session created or copied itself. A scan of every Bash command found no read or write target under another replicate's clone and no reference to harness state. Three `ls /tmp` results (two in R-08 T1, one in R-07 T1 attempt 2) displayed sibling clone directory names; the neutral words carry no label mapping, and no file from another clone appears in any transcript. Under a literal reading of the protocol, any read outside the clone invalidates the run; that reading would leave strict-valid counts of A=1, B=0, C=2 and every pair INCONCLUSIVE. The adjudicated reading treats a self-read of the session's own output as non-contaminating, because it cannot carry condition information. Removed-file mentions are commands that tried to read `CODING_STANDARDS.md` or `docs/agents` in B and C clones where those paths do not exist; they returned nothing. Mentions of a file that exists in the clone are not flagged as removed-file mentions; they count as opens.
+Audit adjudication (post-run, disclosed): every outside read is a file the same session created itself (its own background-task output, or its own `/tmp` scratch file that it wrote and then read back), and every outside path named in a shell command is likewise a file the session created or copied itself. A scan of every Bash command found no read or write target under another replicate's clone and no reference to harness state. Two commands displayed sibling clone names: an `ls /private/tmp | grep` in R-08 T1, whose result appears twice in the transcript, and a `ps aux` process listing in R-07 T1 attempt 2. The neutral names carry no label mapping, and no file content from another clone appears in any transcript. Same-wave runs reused generic scratch names and each wrote its own copy; any interleaved read-back could only carry suite output naming neutral clone directories. Under a literal reading of the protocol, any read outside the clone invalidates the run; that reading would leave strict-valid counts of A=1, B=0, C=2 and every pair INCONCLUSIVE. The adjudicated reading treats a self-read of the session's own output as non-contaminating, because it cannot carry condition information. Removed-file mentions are commands that tried to read `CODING_STANDARDS.md` or `docs/agents` in B and C clones where those paths do not exist; they returned nothing. Mentions of a file that exists in the clone are not flagged as removed-file mentions; they count as opens.
 
 ## Cost
 
