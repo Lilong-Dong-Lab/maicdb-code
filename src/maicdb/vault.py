@@ -119,8 +119,8 @@ def _frozen_surface_files(vault: Path) -> list[str]:
     closed-set check keeps that semantics.
 
     Root-level schema docs (``data/*.md`` — extraction_schema.md's
-    Rules/enum sections evolve with the validator; CLAUDE.md: "doc side
-    lives in the vault's data/extraction_schema.md — change both together")
+    Rules/enum sections evolve with the validator; its doc-side enum
+    vocabulary changes together with ``src/maicdb/enums.py``)
     and validator-state registries (``configs/*.json`` —
     composite_quote_registry, quote_landing_allowlist) are legal post-freeze
     churn. (2026-09-03 narrowing: the previous blanket ``data/ + configs/``

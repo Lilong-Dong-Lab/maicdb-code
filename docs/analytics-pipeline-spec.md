@@ -269,7 +269,7 @@ in ADR-0005 (`docs/adr/0005-mimic-tri-state-hybrid.md`) with the
   regenerated in CI against the pinned artifact.
 - Methods page on the site documenting every statistical choice in §5–§6.
 - CI: analysis suite runs with the test suite; pins follow the
-  real-data-fixture rule (cite vault source or census SQL — CLAUDE.md).
+  real-data-fixture rule (cite the vault source or the census SQL).
 
 ## 9. Build order
 

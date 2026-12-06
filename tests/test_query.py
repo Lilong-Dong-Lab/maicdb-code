@@ -7,7 +7,7 @@ published artifact ``db/maicdb.sqlite`` (schema 0.2.0, data freeze
 families, §6.7 frozen wording). Census SQL for each pinned number is quoted
 in the test docstring so any drift is re-derivable.
 
-Conscious deviation from the CLAUDE.md fixture-citation rule (vault CSV
+Conscious deviation from the fixture-citation rule (cite the vault CSV
 path / raw JSON): the pins here are *aggregate counts and exemplar rows*,
 not extracted cells, so they cite the data-notes section that asserts the
 same number plus the census SQL that re-derives it against any copy of the
