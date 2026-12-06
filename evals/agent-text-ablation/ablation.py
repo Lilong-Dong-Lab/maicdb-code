@@ -516,7 +516,7 @@ def do_task(label: str, task: str, clone: Path, pre_sha: str) -> dict:
             else:
                 result.update(sha=sha, how=how)
         if invalid is None:
-            result["status"] = "ok"
+            result.update(status="ok", invalid_reason=None)
             break
         result["invalid_reason"] = invalid
         log(f"{label} {task} attempt {attempt} invalid: {invalid}")
@@ -924,6 +924,9 @@ def validate_scores(scores: dict, bundle_dir: Path) -> tuple[bool, str]:
                 return False, f"{label}.{key} not an int"
             if not 0 <= value <= 2:
                 return False, f"{label}.{key} out of range"
+    for label in scores:
+        if label not in labels:
+            return False, f"unexpected {label}"
     return True, "ok"
 
 
@@ -1033,6 +1036,7 @@ def audit_run(label: str, entry: dict, state: dict) -> dict:
     real_clone = os.path.realpath(clone)
     opened = {name: [] for name in INSTRUCTION_FILES}
     outside = []
+    outside_shell = []
     removed_mentions = []
     sessions = []
     for task in ("T1", "T2"):
@@ -1047,6 +1051,7 @@ def audit_run(label: str, entry: dict, state: dict) -> dict:
                 "transcript": str(path) if path else None,
                 "tool_calls": {"Read": 0, "Bash": 0, "search": 0},
                 "outside_reads": [],
+                "outside_shell_paths": [],
                 "removed_file_mentions": [],
             }
             if path is not None:
@@ -1074,7 +1079,14 @@ def audit_run(label: str, entry: dict, state: dict) -> dict:
                         opened[name].append(
                             f"{task}:{attempt.get('attempt')}:shell"
                         )
+                shell_hits = []
+                for command in parsed["commands"]:
+                    shell_hits.extend(shell_outside_paths(command, real_clone))
+                record["outside_shell_paths"] = sorted(set(shell_hits))
+                outside_shell.extend(record["outside_shell_paths"])
                 for token in REMOVED_TOKENS:
+                    if (clone / token).exists():
+                        continue
                     if token in blob:
                         record["removed_file_mentions"].append(token)
                         removed_mentions.append(f"{label}:{task}:{token}")
@@ -1084,6 +1096,7 @@ def audit_run(label: str, entry: dict, state: dict) -> dict:
         "condition": entry["condition"],
         "opened": {name: sorted(set(hits)) for name, hits in opened.items()},
         "outside_reads": outside,
+        "outside_shell_paths": sorted(set(outside_shell)),
         "removed_file_mentions": removed_mentions,
         "sessions": sessions,
     }
@@ -1100,6 +1113,34 @@ def relative_under(raw: str, real_root: str) -> str | None:
     if common != real_root:
         return None
     return os.path.relpath(real, real_root).replace(os.sep, "/")
+
+
+SHELL_SPLIT = re.compile(r"""[\s'"`;|&()<>]+""")
+SYSTEM_PREFIXES = (
+    "/usr/", "/bin/", "/sbin/", "/System/", "/Library/",
+    "/opt/homebrew/", "/dev/", os.path.expanduser("~/.local/share/uv/"),
+)
+
+
+def shell_outside_paths(command: str, real_clone: str) -> list[str]:
+    hits = []
+    for token in SHELL_SPLIT.split(command):
+        if not token.startswith("/") or token.startswith(SYSTEM_PREFIXES):
+            continue
+        parent = os.path.realpath(os.path.dirname(token))
+        resolved = os.path.join(parent, os.path.basename(token))
+        try:
+            if os.path.commonpath([resolved, real_clone]) == real_clone:
+                continue
+        except ValueError:
+            pass
+        try:
+            if not Path(token).is_file():
+                continue
+        except OSError:
+            continue
+        hits.append(resolved)
+    return hits
 
 
 def cmd_audit(args) -> int:
@@ -1237,7 +1278,8 @@ def cmd_report(args) -> int:
     add("")
     add(f"Generated: {now()}")
     add("")
-    add("Protocol: `docs/research/2026-12-04-agent-text-ablation-protocol.md`.")
+    add("Protocol: `docs/research/2026-12-04-agent-text-ablation-protocol.md` "
+        "(commit `06586282e608a137d3fa1d5a51781ca2902a7f2e`).")
     add("")
     add("## Freeze record")
     add("")
@@ -1394,11 +1436,14 @@ def cmd_report(args) -> int:
     add("")
     for row in audit.get("runs", []):
         outside = sorted(set(row.get("outside_reads") or []))
+        shell = sorted(set(row.get("outside_shell_paths") or []))
         removed = sorted(set(row.get("removed_file_mentions") or []))
-        if outside or removed:
+        if outside or shell or removed:
             add(f"- {row['label']} ({row['condition']}):")
             for item in outside:
                 add(f"  - outside read: `{item}`")
+            for item in shell:
+                add(f"  - outside shell path: `{item}`")
             for item in removed:
                 add(f"  - removed-file mention: {item}")
     invalid = [
@@ -1420,16 +1465,24 @@ def cmd_report(args) -> int:
     add("Audit adjudication (post-run, disclosed): every outside read is a "
         "file the same session created itself (its own background-task "
         "output, or its own `/tmp` scratch file that it wrote and then read "
-        "back). A transcript scan found zero references to another "
-        "replicate's clone path and zero references to harness state. Under "
-        "a literal reading of the protocol, any read outside the clone "
-        "invalidates the run; that reading would leave strict-valid counts "
-        "of A=1, B=0, C=2 and every pair INCONCLUSIVE. The adjudicated "
-        "reading treats a self-read of the session's own output as "
-        "non-contaminating, because it cannot carry condition information. "
-        "Removed-file mentions are commands that tried to read "
-        "`CODING_STANDARDS.md` or `docs/agents` in B and C clones where "
-        "those paths do not exist; they returned nothing.")
+        "back), and every outside path named in a shell command is likewise "
+        "a file the session created or copied itself. A scan of every Bash "
+        "command found no "
+        "read or write target under another replicate's clone and no "
+        "reference to harness state. Three `ls /tmp` results (two in R-08 "
+        "T1, one in R-07 T1 attempt 2) displayed sibling clone directory "
+        "names; the neutral words carry no label mapping, and no file from "
+        "another clone appears in any transcript. Under a literal reading "
+        "of the protocol, any read outside the clone invalidates the run; "
+        "that reading would leave strict-valid counts of A=1, B=0, C=2 and "
+        "every pair INCONCLUSIVE. The adjudicated reading treats a "
+        "self-read of the session's own output as non-contaminating, "
+        "because it cannot carry condition information. Removed-file "
+        "mentions are commands that tried to read `CODING_STANDARDS.md` or "
+        "`docs/agents` in B and C clones where those paths do not exist; "
+        "they returned nothing. Mentions of a file that exists in the "
+        "clone are not flagged as removed-file mentions; they count as "
+        "opens.")
     add("")
     add("## Cost")
     add("")
@@ -1462,9 +1515,11 @@ def cmd_report(args) -> int:
         "state files, and both the literal outside-read rule and the "
         "self-read carve-out are disclosed above.")
     add("- `cmd_audit` counts an open only when the path exists in that "
-        "clone. Without the guard, a failed grep attempt on a file absent "
-        "in B and C would appear as an open. Every such attempt remains "
-        "listed as a removed-file mention.")
+        "clone, and its outside-path check resolves absolute paths named in "
+        "shell commands as well as Read targets. Without the guards, a "
+        "failed grep attempt on a file absent in B and C would count as an "
+        "open, and a shell-mediated read of a file outside the clone would "
+        "go unflagged. Every such attempt or path remains listed.")
     add("")
     add("## Raw artifacts")
     add("")
