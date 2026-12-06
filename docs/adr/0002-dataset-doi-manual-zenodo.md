@@ -26,8 +26,7 @@ are baked into the DOI.
 
 - Zenodo version strings mirror the data tags: `v1.0.0-data` → "1.0.0";
   the next data release is `v1.1.0-data` → "1.1.0". The **concept DOI** is
-  the generic citation target; the **version DOI** pins an analysis
-  (GLOSSARY.md).
+  the generic citation target; the **version DOI** pins an analysis.
 - `db_meta` of the published artifact is frozen — the DOI lands in the
   README, never retrofitted into `v1.0.0-data`. Future data releases record
   their DOI in `db_meta` at load time.

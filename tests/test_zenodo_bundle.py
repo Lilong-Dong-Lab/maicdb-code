@@ -4,7 +4,7 @@ published-artifact content pins (issue #28).
 Public seam: ``scripts/stage-zenodo-bundle.sh`` (subprocess) and the
 staged/docs artifacts it governs. Provenance for every pinned value here is
 repo-side, not vault data: the ``v1.0.0-data`` git tag (the published
-artifact authority — GLOSSARY "data release"), ``HEAD`` (the committed
+artifact authority), ``HEAD`` (the committed
 record README the bundle ships), and ``CITATION.cff`` (the canonical,
 editable home of the citation strings — ADR-0003). Tests skip when the tag
 is absent (shallow clone), mirroring ``requires_vault`` / ``requires_db``
@@ -40,12 +40,12 @@ CITATION_CFF = REPO_ROOT / "CITATION.cff"
 
 #: The published dataset DOIs (issue #18; Zenodo record 23620159,
 #: published 2026-10-24). The version DOI pins v1.0.0; the concept DOI
-#: resolves to the latest data release (GLOSSARY). Pinned here so the
+#: resolves to the latest data release. Pinned here so the
 #: three docs surfaces cannot drift apart.
 VERSION_DOI = "10.5281/zenodo.23620159"
 CONCEPT_DOI = "10.5281/zenodo.23620158"
 
-#: The published data release under rehearsal (GLOSSARY "data release").
+#: The published data release under rehearsal.
 TAG = "v1.0.0-data"
 
 #: Bundle file set per ADR-0002: the byte-exact artifact trio plus the

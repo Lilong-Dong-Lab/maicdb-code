@@ -4,7 +4,7 @@ How the engineering skills consume this repo's domain documentation.
 
 ## Before exploring, read these
 
-- **`GLOSSARY.md`** at the repo root.
+- **`GLOSSARY.md`** at the repo root, when present.
 - **`docs/adr/`**: read the ADRs that touch the area you're about to work in.
 
 If either is absent, **proceed silently** — don't flag the absence, don't
@@ -19,9 +19,9 @@ trees.
 
 When your output names a domain concept (an issue title, a refactor
 proposal, a hypothesis, a test name), use the term as defined in
-`GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
+`GLOSSARY.md` when it exists. Don't drift to synonyms the project avoids.
 
-If the concept you need isn't in the glossary yet, that's a signal:
+If the concept you need isn't defined yet, that's a signal:
 either you're inventing language the project doesn't use (reconsider) or
 there's a real gap (note it for `/domain-modeling`).
 

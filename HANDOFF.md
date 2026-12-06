@@ -145,4 +145,4 @@ build none of them.
 > Zenodo upload (sandbox rehearsal first), repo public flip deferred to M3;
 > dual-axis `vX.Y.Z-data` versioning; Dong + Li as dataset creators with
 > agent contributions disclosed in the READMEs. Execution: issues #16–#19.
-> `GLOSSARY.md` defines the release/version vocabulary.
+> `docs/adr/0002` defines the release/version vocabulary.
