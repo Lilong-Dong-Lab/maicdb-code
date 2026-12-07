@@ -8,7 +8,9 @@ Two tiers:
   the sibling vault checkout and assert conservation, determinism (two runs
   → byte-identical SQL dumps), and enum coverage. Vault discovery lives in
   the seam (``maicdb.vault.resolve_vault``: explicit path > ``$MAICDB_VAULT``
-  env var > the sibling ``../Project_DataBase_MAICDB`` next to this repo).
+  env var > the sibling ``../Project_DataBase_MAICDB`` next to this repo);
+  the gate is the capability report layered on it
+  (``maicdb.capabilities``, ADR-0008).
   The presence probe is READ-based (quirk 8, retro 2026-11-06): under macOS
   TCC denial the vault path still ``stat``s fine but every read is EPERM, so
   a stat-based probe turned "skip" into 7 red ``CalledProcessError``
@@ -31,16 +33,20 @@ from maicdb.loader import (
     _parse_short_mutation,
     load_vault,
 )
-from maicdb.vault import (CHANNEL_DIRS, FrozenVault, load_freeze_manifest,
-                          resolve_vault)
+from maicdb.vault import CHANNEL_DIRS, FrozenVault, load_freeze_manifest
+from tests.conftest import vault_capabilities
 
-# env var wins (explicit override), else the sibling checkout — resolved by
-# the vault seam (maicdb.vault.resolve_vault, candidate 3)
-VAULT = resolve_vault()
-_VAULT = FrozenVault(VAULT)
+# Real-environment capability report (candidate 4, ADR-0008): the seam
+# resolves the path (env var wins, else the sibling checkout),
+# capabilities grades it. The skip gate is the PRESENCE pair
+# (found + readable) — NOT suite_state: a present-but-mangled vault must
+# RUN and go red (the 2026-11-03 incident); VAULT_INTACT is not a skip
+# gate. One live capability() read at import, no cache.
+_CAPS = vault_capabilities()
+VAULT = _CAPS.path
 
-VAULT_PRESENT = VAULT.exists() and _VAULT.readable()
-VAULT_INTACT = VAULT_PRESENT and _VAULT.has_channel_dirs()
+VAULT_PRESENT = _CAPS.found and _CAPS.readable
+VAULT_INTACT = _CAPS.channel_dirs_ok
 
 requires_vault = pytest.mark.skipif(
     not VAULT_PRESENT, reason=f"vault checkout not found at {VAULT}")

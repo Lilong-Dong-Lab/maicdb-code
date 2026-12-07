@@ -16,9 +16,21 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from maicdb.capabilities import Capabilities, capabilities
 from maicdb.models import Base
 
 CENSUS_SNAPSHOT_PATH = Path(__file__).resolve().parent / "census_snapshot.json"
+
+
+def vault_capabilities() -> Capabilities:
+    """Capability report for the real environment (candidate 4, ADR-0008).
+
+    Detection only — the caller keeps policy. test_loader's skip gate is
+    the PRESENCE pair (found + readable), NOT suite_state: a
+    present-but-mangled vault must RUN and go red (the 2026-11-03
+    incident), never skip behind a green suite.
+    """
+    return capabilities()
 
 
 @pytest.fixture(scope="session")
