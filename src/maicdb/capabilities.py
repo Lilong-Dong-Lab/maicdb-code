@@ -19,8 +19,10 @@ contract (``db/freeze-manifest.json``, ADR-0007) — plus two quiet
 ``git rev-parse`` subprocesses (repository detection and
 ``refs/tags/<tag>`` resolution).
 
-Vocabulary (the surviving home of the GLOSSARY.md entries that PR #113
-deleted; wording preserved):
+Vocabulary (drafted in the 2026-12-04 candidate-4 design session as
+GLOSSARY.md edits that never landed there — PR #113 deleted the file
+before they were committed; this docstring is their first committed
+home):
 
 Capability: a graded observation of what the environment can currently
 provide: whether a vault checkout is present, readable, a git repository,

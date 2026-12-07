@@ -73,10 +73,11 @@ this closes the 2026-11-03 silent-skip class at the module boundary
 rather than by convention.
 
 **Vocabulary.** Capability and Suite state are the adopted terms
-(definitions preserved verbatim in the module docstring — their
-GLOSSARY.md home was deleted in PR #113); the labels are what
-`scripts/check-suite-matrix.sh`, the ci.yml pins, and the test names
-speak. `python -m maicdb.capabilities` prints one line
+(drafted in the 2026-12-04 design session as GLOSSARY.md edits that
+never landed — PR #113 deleted the file before they were committed,
+so the module docstring is their first committed home); the labels
+are what `scripts/check-suite-matrix.sh`, the ci.yml pins, and the
+test names speak. `python -m maicdb.capabilities` prints one line
 `<suite_state> <json>` with stable, additive-only keys.
 
 **Migration.** `tests/test_loader.py`'s hand-rolled gating is re-pointed
