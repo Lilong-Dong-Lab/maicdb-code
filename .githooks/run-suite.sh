@@ -10,6 +10,12 @@ command -v uv >/dev/null 2>&1 || {
     echo "hook: uv not found on PATH — install uv (astral.sh/uv) or bypass with --no-verify" >&2
     exit 1
 }
+# git exports hook env into this script (GIT_DIR from linked-worktree
+# commits, GIT_INDEX_FILE from partial commits); SANITIZED strips it for
+# every subprocess below. Keep the uv.lock guard's git calls below
+# UNSANITIZED: in a partial commit the temp index is the correct view
+# for git diff --cached. Mechanism and evidence: KNOWN-QUIRKS quirk 12.
+SANITIZED="env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE"
 # Mirror-URL guard (retro 2026-11-15, post-PR-89): this machine's PyPI
 # workaround (`uv sync --default-index https://pypi.tuna.tsinghua.edu.cn/…`)
 # rewrites every source URL in uv.lock, and `git add uv.lock` ships the
@@ -34,7 +40,7 @@ uvx ruff@0.17.3 check . || {
 # comments claim the CURRENT artifact; a data-v1.N older than the census
 # snapshot's freeze_tag is stale (the #91 gate's NIT class — the check's
 # first run found 12 more, every one verified-true-but-mislabeled).
-bash "$(dirname "$0")/../scripts/check-tag-literals.sh" || {
+$SANITIZED bash "$(dirname "$0")/../scripts/check-tag-literals.sh" || {
     echo "hook: stale tag literals in src/maicdb/analysis/ — blocked (--no-verify overrides)" >&2
     exit 1
 }
@@ -42,11 +48,11 @@ bash "$(dirname "$0")/../scripts/check-tag-literals.sh" || {
 # retro 2026-11-04; guard born from the agent-text audit): zh in
 # comments/docstrings/CLI-output surfaces is a finding; zh inside
 # string literals/fixtures is data. Allowlist: site/, db/.
-bash "$(dirname "$0")/../scripts/check-english-prose.sh" || {
+$SANITIZED bash "$(dirname "$0")/../scripts/check-english-prose.sh" || {
     echo "hook: non-English repo prose (CODING_STANDARDS rule 5) — blocked (--no-verify overrides)" >&2
     exit 1
 }
-bash "$(dirname "$0")/../scripts/check-suite-matrix.sh" --pins || {
+$SANITIZED bash "$(dirname "$0")/../scripts/check-suite-matrix.sh" --pins || {
     echo "hook: declared suite pins drifted (see scripts/check-suite-matrix.sh) — blocked (--no-verify overrides)" >&2
     exit 1
 }
@@ -72,13 +78,13 @@ allowed=$( {
 # from collection and stays with the authoritative post-run comparison
 # below.
 ceiling=$(printf '%s\n' "$allowed" | awk -F'[^0-9]+' '$1 != "" { print $1 + $2 }' | sort -n | tail -1)
-collected=$(PYTHONPATH=src uv run pytest tests/ --collect-only -q 2>/dev/null | tail -1)
+collected=$($SANITIZED PYTHONPATH=src uv run pytest tests/ --collect-only -q 2>/dev/null | tail -1)
 n_col=$(printf '%s\n' "$collected" | grep -Eo '[0-9]+ tests? collected' | grep -Eo '^[0-9]+')
 if [ -n "$n_col" ] && [ -n "$ceiling" ] && [ "$n_col" -gt "$ceiling" ]; then
     echo "hook: fast-fail — $n_col tests collected exceeds every declared signature's ceiling ($ceiling); tests were added without re-pinning. Derive via bash scripts/derive-pins-clean.sh and re-pin ci.yml + KNOWN-QUIRKS quirk 3 (--no-verify overrides)" >&2
     exit 1
 fi
-pytest_out=$(PYTHONPATH=src uv run pytest tests/ -q 2>&1) || {
+pytest_out=$($SANITIZED PYTHONPATH=src uv run pytest tests/ -q 2>&1) || {
     printf '%s\n' "$pytest_out" | tail -20 >&2
     echo "hook: test suite failed — blocked (--no-verify overrides)" >&2
     exit 1
