@@ -49,9 +49,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Iterable
 
-from sqlalchemy import text as sql_text
 from sqlalchemy.engine import Engine
 
+from maicdb.analysis.loading import load_rows
 from maicdb.analysis.mimic import (
     CATEGORIES,
     MIMICScore,
@@ -102,17 +102,16 @@ CONTEXT_FIELDS = ("cell_type", "temperature_c")
 
 BREAKDOWN_KEYS = ("family", "journal", "recording_mode", "stimulus_type")
 
-_META_SQL = sql_text(
+_META_SQL = (
     "SELECT e.maicdb_id AS maicdb_id, c.family AS family, p.year AS year,"
     " p.journal AS journal, e.recording_mode AS recording_mode,"
     " e.stimulus_type AS stimulus_type"
     " FROM biophysics_experiment e"
     " LEFT JOIN channel c ON e.channel_id = c.id"
     " LEFT JOIN publication p ON e.publication_id = p.id"
-    " ORDER BY e.maicdb_id"
 )
 
-_FAMILIES_SQL = sql_text("SELECT id, family FROM channel ORDER BY id")
+_FAMILIES_SQL = "SELECT id, family FROM channel"
 
 
 @dataclass(frozen=True)
@@ -130,18 +129,21 @@ def load_meta(engine: Engine) -> dict[str, RecordMeta]:
     """Load grouping keys for every experiment, keyed by maicdb_id.
 
     Deterministic order; LEFT JOINs so partial metadata still yields a
-    row (None keys) — coverage is pinned by the artifact tests.
+    row (None keys) — coverage is pinned by the artifact tests. Dict
+    transport (``row_type=None``): ``RecordMeta`` does not carry
+    ``maicdb_id`` (the key lives only in the SQL alias), so a
+    ``row_type=RecordMeta`` load would drop the dict key; the module
+    keeps its construction/keying loop.
     """
     out: dict[str, RecordMeta] = {}
-    with engine.connect() as conn:
-        for row in conn.execute(_META_SQL).mappings():
-            out[str(row["maicdb_id"])] = RecordMeta(
-                family=row["family"],
-                year=row["year"],
-                journal=row["journal"],
-                recording_mode=row["recording_mode"],
-                stimulus_type=row["stimulus_type"],
-            )
+    for row in load_rows(engine, _META_SQL, order_by="e.maicdb_id"):
+        out[str(row["maicdb_id"])] = RecordMeta(
+            family=row["family"],
+            year=row["year"],
+            journal=row["journal"],
+            recording_mode=row["recording_mode"],
+            stimulus_type=row["stimulus_type"],
+        )
     return out
 
 
@@ -150,11 +152,12 @@ def load_families(engine: Engine) -> dict[int, str | None]:
 
     Deterministic order; a None family (non-enum value) still yields a
     key so ``heatmap`` routes the record to its reserved ``"?"`` slice.
+    Same dict-transport shape as ``load_meta`` — ``load_families`` keys
+    on ``id``, which the row dataclass would not carry.
     """
     out: dict[int, str | None] = {}
-    with engine.connect() as conn:
-        for row in conn.execute(_FAMILIES_SQL).mappings():
-            out[int(row["id"])] = row["family"]
+    for row in load_rows(engine, _FAMILIES_SQL, order_by="id"):
+        out[int(row["id"])] = row["family"]
     return out
 
 

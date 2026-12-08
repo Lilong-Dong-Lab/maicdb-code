@@ -53,6 +53,7 @@ from maicdb.analysis.biophysics import (
     load_p50_records,
     threshold_meta,
 )
+from maicdb.analysis.loading import load_rows
 from maicdb.analysis.mimic import score_all
 from maicdb.analysis.trends import (
     assay_drift,
@@ -106,15 +107,9 @@ def audit_payload(engine: Engine) -> dict:
     era = compliance_by_year(
         scores, {mid: m.year for mid, m in meta.items()}
     )
-    with engine.connect() as conn:
-        records = [
-            dict(r)
-            for r in conn.execute(
-                sql_text(
-                    "SELECT * FROM biophysics_experiment ORDER BY maicdb_id"
-                )
-            ).mappings()
-        ]
+    records = load_rows(
+        engine, "SELECT * FROM biophysics_experiment", order_by="maicdb_id"
+    )
     return {
         "data_freeze_tag": data_freeze_tag(engine),
         "provenance": (
@@ -145,6 +140,8 @@ def biophysics_payload(engine: Engine) -> dict:
     """P4 (Track B, spec §5.2): D–L pooled |P50| per (family, stimulus),
     kinetics atlas, between-publication spread, the same-fit ΔG demo."""
     records = load_p50_records(engine)
+    # Hand-rolled on purpose: a lookup-map projection with no ORDER BY
+    # contract — not a row load, so it stays out of loading.py (ADR-0009).
     with engine.connect() as conn:
         ck = {
             str(r["maicdb_id"]): (r["condition_key"] or "")

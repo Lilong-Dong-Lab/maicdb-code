@@ -30,9 +30,9 @@ from __future__ import annotations
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 
-from sqlalchemy import text as sql_text
 from sqlalchemy.engine import Engine
 
+from maicdb.analysis.loading import load_rows
 from maicdb.analysis.replicates import coalesce_replicates
 
 __all__ = [
@@ -100,9 +100,7 @@ _ALWAYS_APPLICABLE = frozenset(MIMIC_FIELDS) - {
     "filter_khz",
 }
 
-_SELECT_SQL = sql_text(
-    "SELECT * FROM biophysics_experiment ORDER BY maicdb_id"
-)
+_SELECT_SQL = "SELECT * FROM biophysics_experiment"
 
 
 def field_value(record: Mapping[str, object], field_name: str) -> object:
@@ -230,7 +228,6 @@ def score_all(engine: Engine) -> list[MIMICScore]:
     activates with future curation batches).
     """
     out: list[MIMICScore] = []
-    with engine.connect() as conn:
-        for row in conn.execute(_SELECT_SQL).mappings():
-            out.append(score_record(dict(row)))
+    for row in load_rows(engine, _SELECT_SQL, order_by="maicdb_id"):
+        out.append(score_record(row))
     return out

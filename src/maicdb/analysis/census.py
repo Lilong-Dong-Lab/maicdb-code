@@ -72,6 +72,7 @@ from maicdb.analysis.biophysics import (
     threshold_meta,
 )
 from maicdb.analysis.joins import same_fit_candidates, same_fit_marker_hits
+from maicdb.analysis.loading import load_rows
 from maicdb.analysis.mimic import score_all
 from maicdb.analysis.replicates import coalesce_replicates
 from maicdb.analysis.site_payloads import analysis_payloads, channel_mimic_blocks, data_freeze_tag
@@ -233,16 +234,12 @@ def _count_pair(engine: Engine, sql: str) -> list[int]:
 
 
 def _records(engine: Engine) -> list[Mapping[str, object]]:
-    with engine.connect() as conn:
-        return cast(
-            "list[Mapping[str, object]]",
-            [
-                dict(r)
-                for r in conn.execute(
-                    text("SELECT * FROM biophysics_experiment ORDER BY maicdb_id")
-                ).mappings()
-            ],
-        )
+    return cast(
+        "list[Mapping[str, object]]",
+        load_rows(
+            engine, "SELECT * FROM biophysics_experiment", order_by="maicdb_id"
+        ),
+    )
 
 
 def _condition_key_map(engine: Engine) -> dict[str, str]:
