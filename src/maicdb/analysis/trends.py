@@ -40,8 +40,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from sqlalchemy import text as sql_text
 from sqlalchemy.engine import Engine
+
+from maicdb.analysis.loading import load_rows
 
 __all__ = [
     "PARAMETERS",
@@ -83,7 +84,7 @@ PARAMETERS: tuple[tuple[str, str], ...] = (
     ("osmotic_threshold_value", "osmotic_threshold"),
 )
 
-_TREND_SQL = sql_text(
+_TREND_SQL = (
     "SELECT e.maicdb_id AS maicdb_id, e.channel_id AS channel_id,"
     " c.family AS family, p.year AS year, e.publication_id AS publication_id,"
     " e.recording_mode AS recording_mode,"
@@ -92,7 +93,6 @@ _TREND_SQL = sql_text(
     + " FROM biophysics_experiment e"
     " LEFT JOIN channel c ON e.channel_id = c.id"
     " LEFT JOIN publication p ON e.publication_id = p.id"
-    " ORDER BY e.maicdb_id"
 )
 
 
@@ -116,30 +116,33 @@ class TrendRecord:
 
 
 def load_trend_records(engine: Engine) -> list[TrendRecord]:
-    """Load every experiment's trend projection, deterministic order."""
+    """Load every experiment's trend projection, deterministic order.
+
+    Row transport via the load helper (``row_type=None`` — dicts); the
+    derived ``parameters`` frozenset keeps its caller-side build here.
+    """
     out: list[TrendRecord] = []
-    with engine.connect() as conn:
-        for row in conn.execute(_TREND_SQL).mappings():
-            present = frozenset(
-                label
-                for (_, label), value in zip(
-                    PARAMETERS,
-                    (row[col] for col, _ in PARAMETERS),
-                )
-                if value is not None
+    for row in load_rows(engine, _TREND_SQL, order_by="e.maicdb_id"):
+        present = frozenset(
+            label
+            for (_, label), value in zip(
+                PARAMETERS,
+                (row[col] for col, _ in PARAMETERS),
             )
-            out.append(
-                TrendRecord(
-                    maicdb_id=str(row["maicdb_id"]),
-                    channel_id=int(row["channel_id"]),
-                    family=row["family"],
-                    year=row["year"],
-                    publication_id=row["publication_id"],
-                    recording_mode=row["recording_mode"],
-                    expression_system=row["expression_system"],
-                    parameters=present,
-                )
+            if value is not None
+        )
+        out.append(
+            TrendRecord(
+                maicdb_id=str(row["maicdb_id"]),
+                channel_id=int(row["channel_id"]),
+                family=row["family"],
+                year=row["year"],
+                publication_id=row["publication_id"],
+                recording_mode=row["recording_mode"],
+                expression_system=row["expression_system"],
+                parameters=present,
             )
+        )
     return out
 
 

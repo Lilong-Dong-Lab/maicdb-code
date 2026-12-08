@@ -12,6 +12,8 @@ from __future__ import annotations
 import pytest
 
 from maicdb.analysis.units import (
+    KPA_PER_MMHG,
+    PA_PER_MMHG,
     Converted,
     length_to_um,
     pressure_to_mmhg,
@@ -106,3 +108,22 @@ class TestLengthToUm:
     def test_unknown_unit_raises(self):
         with pytest.raises(ValueError, match="unknown length unit"):
             length_to_um(1.0, "cm")
+
+
+class TestPaPivotConstants:
+    """The public Pa-pivot constants are verbatim literals, single-homed
+    in ``maicdb.analysis.units``.
+
+    The relation is tolerance-tested, never float round-tripped: neither
+    ``KPA_PER_MMHG * 1000`` nor ``PA_PER_MMHG / 1000`` reproduces the
+    other literal bit-identically (verified by execution 2026-12-08), so
+    each decimal is written exactly once and the identity below guards
+    the pairing instead of the arithmetic.
+    """
+
+    def test_literals_verbatim(self):
+        assert PA_PER_MMHG == 133.322387415
+        assert KPA_PER_MMHG == 0.133322387415
+
+    def test_relation_within_tolerance(self):
+        assert abs(KPA_PER_MMHG * 1000 - PA_PER_MMHG) < 1e-9
