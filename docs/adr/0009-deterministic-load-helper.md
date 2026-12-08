@@ -1,13 +1,14 @@
 # Deterministic load helper for the analysis layer
 
-Every analysis module hand-rolled the same loader shape: open a
+The analysis layer's row loads hand-rolled the same shape: open a
 connection, execute a `sqlalchemy.text` SELECT, iterate `.mappings()`,
 and build rows — with the ordering clause (`ORDER BY maicdb_id`)
-restated inside each SQL string. Seven modules carried that pattern; the
+restated inside each SQL string. Six modules carried that pattern
+(audit, census, harmonization, mimic, site_payloads, trends); the
 ordering/determinism contract lived scattered across strings, so nothing
-in the code named it. A second quadruplication sat next to it: the Pa
-pivot's decimals were written once in `units.py` and restated by hand in
-`biophysics.py`. Decided 2026-12-08 (architecture-review candidate 5;
+in the code named it. A second duplication sat next to it: the Pa
+pivot's decimals lived in `units.py`'s private tables and were restated
+by hand in `biophysics.py`. Decided 2026-12-08 (architecture-review candidate 5;
 design grilling of 2026-12-08). The constants half is one commit of the
 same PR: `PA_PER_MMHG` and `KPA_PER_MMHG` are public literals in
 `maicdb.analysis.units` (the only places each decimal is written;
