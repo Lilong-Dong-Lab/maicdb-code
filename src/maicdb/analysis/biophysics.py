@@ -42,8 +42,9 @@ Threshold cells split by stimulus modality (spec: pressure never pools
 with indentation or stretch — at the frozen corpus every P50 row is a
 pressure stimulus, census-pinned in the artifact tests). Dual
 reporting per ADR-0005: pooled
-geometric means in mmHg AND kPa (kPa = mmHg × 0.133322387415, the
-exact mmHg→kPa identity through the Pa pivot of P1's ``units``).
+geometric means in mmHg AND kPa (kPa = mmHg × ``KPA_PER_MMHG``, the
+exact mmHg→kPa identity through the Pa pivot of P1's ``units``; the
+constant's single home is ``maicdb.analysis.units``, re-exported here).
 
 Sign conventions are a corpus finding, disclosed not silently
 normalized: a majority of P50 values are NEGATIVE (census-pinned as
@@ -72,6 +73,7 @@ from scipy import stats as sps
 from sqlalchemy.engine import Engine
 
 from maicdb.analysis.harmonization import P50Record, harmonize
+from maicdb.analysis.units import KPA_PER_MMHG
 
 __all__ = [
     "KPA_PER_MMHG",
@@ -88,8 +90,8 @@ __all__ = [
     "lab_spread",
 ]
 
-# Exact mmHg -> kPa (through P1's Pa pivot: 1 mmHg = 133.322387415 Pa).
-KPA_PER_MMHG = 0.133322387415
+# ``KPA_PER_MMHG`` is re-exported from ``maicdb.analysis.units`` (the
+# import above; listed in ``__all__``) — the constant's single home.
 
 
 def load_p50_records(engine: Engine) -> list[P50Record]:

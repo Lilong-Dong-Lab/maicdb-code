@@ -36,21 +36,31 @@ from dataclasses import dataclass
 
 __all__ = [
     "Converted",
+    "KPA_PER_MMHG",
+    "PA_PER_MMHG",
     "length_to_um",
     "pressure_to_mmhg",
     "tension_to_mnm",
 ]
+
+# Public Pa-pivot constants — the only places each decimal is written
+# (single home per constant). The relation is tolerance-tested
+# (``tests/test_analysis_units.py``), not float round-tripped: neither
+# ``KPA_PER_MMHG * 1000`` nor ``PA_PER_MMHG / 1000`` reproduces the
+# other literal bit-identically, so each is its own literal.
+PA_PER_MMHG = 133.322387415  # conventional mmHg in Pa (BIPM)
+KPA_PER_MMHG = 0.133322387415  # kPa per mmHg, restated literal
 
 # Pa per source unit (pressure family; canonical target mmHg).
 _PA_PER_UNIT: dict[str, float] = {
     "Pa": 1.0,
     "mbar": 100.0,  # exact SI decimal prefix
     "kPa": 1000.0,  # exact SI decimal prefix
-    "mmHg": 133.322387415,  # conventional mmHg (BIPM)
+    "mmHg": PA_PER_MMHG,
     "cmH2O": 98.0665,  # conventional cm of water
     "psi": 4.4482216152605 / (0.0254**2),  # exact lbf / in²
 }
-_MMHG_PER_PA = 1.0 / 133.322387415
+_MMHG_PER_PA = 1.0 / PA_PER_MMHG
 
 # Factor multiplying the source value into mN/m (tension family).
 _MNM_PER_UNIT: dict[str, float] = {
